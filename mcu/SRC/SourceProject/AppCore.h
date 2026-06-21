@@ -25,6 +25,35 @@ constexpr uint16_t yProgresStage = 175;      //!< позиция по оси y �
 constexpr uint16_t hProgresStage = 60;       //!< высота прогресс бара выполения программы
 constexpr uint16_t wProgresStage = 568;      //!< ширина прогресс бара выполения программы
 
+#define SIZE_QUEUE_DAMPER   (16)
+
+enum EventsDamper {
+    CloseDamper,
+    MoveDamperOnePosition,
+    OpenDamper, 
+    TimeoutEventDamper,
+    CloseDamperTimer,
+};
+
+struct DamperControl
+{
+    DamperControl() {
+        idEvent = targetPosition = 0;
+    }
+    DamperControl( uint16_t ev,  uint16_t pos) {
+        idEvent = ev; targetPosition = pos;
+    }
+    uint16_t idEvent;
+    uint16_t targetPosition;
+};
+
+enum StatesLeds
+{
+	LedOff,
+    LedOn,
+    LedBlink
+};
+
 struct StateWork {
     bool isStart;
     bool isDownTemp;
@@ -503,6 +532,7 @@ private:
 	uint16_t m_ErrorCode{0};
 	std::queue<uint16_t> listError;
 	void showIconError(uint16_t codeError);
+	const float avgBlock = 0.5;
 };
 
 
