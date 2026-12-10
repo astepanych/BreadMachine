@@ -45,6 +45,9 @@ eFailSensorTemperature AppCore::checkTemperatureSensors()
 
 bool AppCore::moveDamperToStartPositon()
 {
+#ifdef BUILD_FOR_MASHINE_2
+
+#else
 	const int delayControlDamper = 100; // Период проверки положения шибера (мс)
 	int cntDamperTime = 20000; // Таймаут инициализации шибера (20 секунд)
 	// Инициализация шибера - приведение в нулевое положение
@@ -69,6 +72,7 @@ bool AppCore::moveDamperToStartPositon()
 	if (cntDamperTime <= 0 && !gpio->isDamperStateStart())
 		return false;
 	return true;
+ #endif
 }
 
 

@@ -259,6 +259,8 @@ public:
     void controlTestPins();
 
 	bool moveDamperToStartPositon();
+	void openDamper();
+	void closeDamper();
 	
 private:
     /**

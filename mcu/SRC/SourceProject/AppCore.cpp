@@ -939,6 +939,17 @@ void AppCore::correctTemperature(float &currentTemp, uint16_t targetTemp) {
 	}
 }
 
+void AppCore::openDamper() {
+	gpio->setPin(GpioDriver::PinShiberX, GpioDriver::StatePinZero);
+	m_signedStateDamper = 1;
+	gpio->setPin(GpioDriver::PinShiberO, GpioDriver::StatePinOne);
+}
+void AppCore::closeDamper() {
+	gpio->setPin(GpioDriver::PinShiberO, GpioDriver::StatePinZero);
+	m_signedStateDamper = -1;
+	gpio->setPin(GpioDriver::PinShiberX, GpioDriver::StatePinOne);
+}
+
 
 
 
