@@ -358,6 +358,7 @@ private:
     const float thresholdErrorTemperature = 330;
 	
     xTimerHandle timerDamper; ///< таймер отключения шибера
+	const uint32_t timeoutMoveAllDamper = 45000;
     int16_t timeBlinkYellow{0};
     bool isMenuTests{false};
     uint16_t indexProgramms;

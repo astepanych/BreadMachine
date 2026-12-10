@@ -266,11 +266,14 @@ void AppCore::parsePackDisplay(const uint16_t id, uint8_t len, uint8_t* data) {
             gpio->setPin(GpioDriver::GpioDriver::PinH2O, (GpioDriver::StatesPin)data[2]);
             break;
         case addrDamperOpen:
+	        gpio->setPin(GpioDriver::PinShiberX, GpioDriver::StatePinZero);
             gpio->setPin(GpioDriver::PinShiberO, (GpioDriver::StatesPin)data[2]);
+	        
             /*if (data[2] == GpioDriver::StatePinOne)
                 xTimerStart(timerDamper, 0);*/
             break;
         case addrDamperClose:
+	        gpio->setPin(GpioDriver::PinShiberO, GpioDriver::StatePinZero);
             gpio->setPin(GpioDriver::PinShiberX, (GpioDriver::StatesPin)data[2]);
           /*  if (data[2] == GpioDriver::StatePinOne)
                 xTimerStart(timerDamper, 0);*/

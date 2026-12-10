@@ -43,7 +43,12 @@ void vTimerCallback(TimerHandle_t xTimer) {
 void AppCore::eventTimeoutDamper(TimerHandle_t timer) {
 	gpio->setPin(GpioDriver::PinShiberX, (GpioDriver::StatePinZero));
 	gpio->setPin(GpioDriver::PinShiberO, (GpioDriver::StatePinZero));
-	m_signedStateDamper = 0;
+	if (m_signedStateDamper != 0) {
+		m_signedStateDamper = 0;
+		#ifdef BUILD_FOR_MASHINE_2
+		m_stateDamper = currentWorkMode.stages[currentStage].damper[m_currentIndexDamper].state;
+		#endif
+	}
 }
 
 AppCore::AppCore() {
@@ -741,7 +746,16 @@ void AppCore::handleWorkState(float temperature) {
     
 	if (stageDuration >= 2) {
 		handleFanControl();
-		handleDamperControl();
+		if (commonDuration - modeDuration >40) {
+			handleDamperControl();
+		}
+		if (commonDuration - modeDuration == 40) {
+			//pushEventDamper(OpenDamper, gParams.positionDamper * 12);
+			xTimerChangePeriod(timerDamper, (35000) / portTICK_PERIOD_MS, 1);
+			xTimerStart(timerDamper, 0);
+			return;
+		}
+
 	}
     
 	addWater();
@@ -805,6 +819,44 @@ void AppCore::handleDamperControl() {
 	}
 
 
+	
+#ifdef BUILD_FOR_MASHINE_2
+	static uint16_t cntContolAvg = 0;
+	if (m_signedStateDamper == 0) {
+		int8_t targetDamper = currentWorkMode.stages[currentStage].damper[m_currentIndexDamper].state;
+		if (targetDamper > m_stateDamper) {
+			openDamper();
+			xTimerChangePeriod(timerDamper, (timeoutMoveAllDamper / 8*abs(targetDamper - m_stateDamper)) / portTICK_RATE_MS, 0);
+			xTimerStart(timerDamper, 0);
+			
+		}
+		else if (targetDamper < m_stateDamper) {
+			closeDamper();
+			xTimerChangePeriod(timerDamper, (timeoutMoveAllDamper / 8*abs(targetDamper - m_stateDamper)) / portTICK_RATE_MS, 0);
+			xTimerStart(timerDamper, 0);
+			
+		}
+		cntContolAvg = 0;
+	}
+	else {
+
+		float avg = adc->value3();
+		if (avg > avgBlock) {
+
+			cntContolAvg += 1;
+			if (cntContolAvg > 1) {
+				gpio->setPin(GpioDriver::PinShiberO, GpioDriver::StatePinZero);
+				gpio->setPin(GpioDriver::PinShiberX, GpioDriver::StatePinZero);
+				m_signedStateDamper = 0;
+				m_stateDamper = currentWorkMode.stages[currentStage].damper[m_currentIndexDamper].state;
+			}
+				
+		}
+		else {
+			cntContolAvg = 0;
+		}
+	}
+#else
 	if (m_signedStateDamper == 0) {
 		int8_t targetDamper = currentWorkMode.stages[currentStage].damper[m_currentIndexDamper].state;
 		if (targetDamper > m_stateDamper) {
@@ -818,6 +870,8 @@ void AppCore::handleDamperControl() {
 			m_signedStateDamper = -1;
 		}
 	}
+#endif
+	
 }
 
 void AppCore::handlePreFinishActions() {

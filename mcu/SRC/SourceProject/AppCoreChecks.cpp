@@ -46,7 +46,40 @@ eFailSensorTemperature AppCore::checkTemperatureSensors()
 bool AppCore::moveDamperToStartPositon()
 {
 #ifdef BUILD_FOR_MASHINE_2
+	const int delayControlDamper = 90; // Период проверки положения шибера (мс)
+	int cntDamperTime = 30000; // Таймаут инициализации шибера (30 секунд)
+	int cntAppemts = 0;
+	cntDamperTime = 35000;
+	uint16_t cntContolAvg = 0;
+	// Активируем привод шибера
+	closeDamper();
+	// Ожидаем пока шибер достигнет начального положения или сработает таймаут
+	do {
+		if (cntDamperTime < 0)
+			break;
 
+		vTaskDelay(delayControlDamper / portTICK_PERIOD_MS);
+		cntDamperTime -= delayControlDamper;
+		float avg = adc->value3();
+		if (avg > avgBlock) {
+
+			cntContolAvg += delayControlDamper;
+			if (cntContolAvg > 1000)
+				break;
+		}
+		else {
+			cntContolAvg = 0;
+		}
+	} while (true) ;
+	// Отключаем привод шибера
+	gpio->setPin(GpioDriver::PinShiberX, GpioDriver::StatePinZero);
+	if (cntContolAvg > 1000) {
+		vTaskDelay(delayControlDamper / portTICK_PERIOD_MS);
+		gpio->setPin(GpioDriver::PinShiberO, GpioDriver::StatePinOne);
+		vTaskDelay(500 / portTICK_PERIOD_MS);
+		gpio->setPin(GpioDriver::PinShiberO, GpioDriver::StatePinZero);
+	}
+	return true;
 #else
 	const int delayControlDamper = 100; // Период проверки положения шибера (мс)
 	int cntDamperTime = 20000; // Таймаут инициализации шибера (20 секунд)
