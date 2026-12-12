@@ -41,14 +41,18 @@ void vTimerCallback(TimerHandle_t xTimer) {
 }
 
 void AppCore::eventTimeoutDamper(TimerHandle_t timer) {
-	gpio->setPin(GpioDriver::PinShiberX, (GpioDriver::StatePinZero));
-	gpio->setPin(GpioDriver::PinShiberO, (GpioDriver::StatePinZero));
-	if (m_signedStateDamper != 0) {
-		m_signedStateDamper = 0;
-		#ifdef BUILD_FOR_MASHINE_2
-		m_stateDamper = currentWorkMode.stages[currentStage].damper[m_currentIndexDamper].state;
-		#endif
+	uint32_t id = (uint32_t)pvTimerGetTimerID(timer);
+	switch (id) {
+		case TimerDamper:
+		pushEventDamper(TimeoutEventDamper);
+		break;
+		case TimerTaskPeriodic:
+			xSemaphoreGive(xSemPeriodic);
+		break;
+		default:
+		break;
 	}
+	
 }
 
 AppCore::AppCore() {
@@ -64,24 +68,12 @@ AppCore::AppCore() {
 
 void AppCore::initOsal() {
 
-	timerDamper = xTimerCreate("timerDamp", (30000 / portTICK_PERIOD_MS), pdFALSE, (void*)2, vTimerCallback);
-	xSemPeriodic = xSemaphoreCreateBinary();
-	xReturned = xTaskCreate(
-	                        tskPeriodic,       /* Function that implements the task. */
-		"NAME",          /* Text name for the task. */
-		512,      /* Stack size in words, not bytes. */
-		(void *) 1,    /* Parameter passed into the task. */
-		tskIDLE_PRIORITY,/* Priority at which the task is created. */
-		&xHandle); /* Used to pass out the created task's handle. */
-    
-	xReturned = xTaskCreate(
-	tskControlInPins,       /* Function that implements the task. */
-		"NAME1",          /* Text name for the task. */
-		256,      /* Stack size in words, not bytes. */
-		(void *) 1,    /* Parameter passed into the task. */
-		tskIDLE_PRIORITY,/* Priority at which the task is created. */
-		&xHandlePull); /* Used to pass out the created task's handle. */
-		
+	timerDamper = xTimerCreate("timerDamp", (30000 / portTICK_PERIOD_MS), pdFALSE, (void*)TimerDamper, vTimerCallback);
+	timerPeriodic = xTimerCreate("timPeriodic", (1000 / portTICK_PERIOD_MS), pdTRUE, (void*)TimerTaskPeriodic, vTimerCallback);
+	
+	initTasks();
+	xTimerStart(timerPeriodic, 0);
+
 }
 
 void AppCore::initDefaultPrograms() {
@@ -570,7 +562,7 @@ void AppCore::taskPeriodic(void *p) {
 	//}
 	
 	while (true) {
-		xSemaphoreTake(xSemPeriodic, pdMS_TO_TICKS(1000));
+		xSemaphoreTake(xSemPeriodic, portMAX_DELAY);
         
 		handleSoundPlayback();
         
@@ -599,10 +591,8 @@ void AppCore::taskPeriodic(void *p) {
                 
 		case StateRunError:
 			handleStopAndErrorState();
-			if (!moveDamperToStartPositon()) {
-				//переводим шибер в стартовое положение по просьбе заказчика
-				showIconError(DamperFailure);
-			}
+			pushEventDamper(CloseDamper);
+			
 			stateRun = StateRunIdle;
 			break;
                 
@@ -676,18 +666,15 @@ bool AppCore::handleStartState(float temperature) {
 
 
 	// Обработка ошибки инициализации шибера
-	if (moveDamperToStartPositon() == false) {
-		// TODO: Вывести ошибку - шибер не достиг нулевого положения за время таймаута
-		showIconError(DamperFailure);
-		
-	}
+	pushEventDamper(CloseDamper);
+
 	if (stateRun == StateRunStop) {
 		return true;
 	}
 	
 	gpio->setPin(GpioDriver::PinTemperatureDown, GpioDriver::StatePinZero);
 
-	m_stateDamper = 0;
+	//m_stateDamper = 0;
 	
 
 	LOG::instance().log("start"); 
@@ -746,16 +733,9 @@ void AppCore::handleWorkState(float temperature) {
     
 	if (stageDuration >= 2) {
 		handleFanControl();
-		if (commonDuration - modeDuration >40) {
-			handleDamperControl();
-		}
-		if (commonDuration - modeDuration == 40) {
-			//pushEventDamper(OpenDamper, gParams.positionDamper * 12);
-			xTimerChangePeriod(timerDamper, (35000) / portTICK_PERIOD_MS, 1);
-			xTimerStart(timerDamper, 0);
-			return;
-		}
-
+	
+		handleDamperControl();
+	
 	}
     
 	addWater();
@@ -821,40 +801,10 @@ void AppCore::handleDamperControl() {
 
 	
 #ifdef BUILD_FOR_MASHINE_2
-	static uint16_t cntContolAvg = 0;
-	if (m_signedStateDamper == 0) {
-		int8_t targetDamper = currentWorkMode.stages[currentStage].damper[m_currentIndexDamper].state;
-		if (targetDamper > m_stateDamper) {
-			openDamper();
-			xTimerChangePeriod(timerDamper, (timeoutMoveAllDamper / 8*abs(targetDamper - m_stateDamper)) / portTICK_RATE_MS, 0);
-			xTimerStart(timerDamper, 0);
-			
-		}
-		else if (targetDamper < m_stateDamper) {
-			closeDamper();
-			xTimerChangePeriod(timerDamper, (timeoutMoveAllDamper / 8*abs(targetDamper - m_stateDamper)) / portTICK_RATE_MS, 0);
-			xTimerStart(timerDamper, 0);
-			
-		}
-		cntContolAvg = 0;
-	}
-	else {
-
-		float avg = adc->value3();
-		if (avg > avgBlock) {
-
-			cntContolAvg += 1;
-			if (cntContolAvg > 1) {
-				gpio->setPin(GpioDriver::PinShiberO, GpioDriver::StatePinZero);
-				gpio->setPin(GpioDriver::PinShiberX, GpioDriver::StatePinZero);
-				m_signedStateDamper = 0;
-				m_stateDamper = currentWorkMode.stages[currentStage].damper[m_currentIndexDamper].state;
-			}
-				
-		}
-		else {
-			cntContolAvg = 0;
-		}
+	if (targetDamper != currentWorkMode.stages[currentStage].damper[m_currentIndexDamper].state) {
+		targetDamper = currentWorkMode.stages[currentStage].damper[m_currentIndexDamper].state;
+		pushEventDamper(OpenDamper, targetDamper);
+		//startMoveDamper();
 	}
 #else
 	if (m_signedStateDamper == 0) {

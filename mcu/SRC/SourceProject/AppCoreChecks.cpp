@@ -49,7 +49,7 @@ bool AppCore::moveDamperToStartPositon()
 	const int delayControlDamper = 90; // Период проверки положения шибера (мс)
 	int cntDamperTime = 30000; // Таймаут инициализации шибера (30 секунд)
 	int cntAppemts = 0;
-	cntDamperTime = 35000;
+	cntDamperTime = timeoutMoveAllDamper;
 	uint16_t cntContolAvg = 0;
 	// Активируем привод шибера
 	closeDamper();
@@ -79,6 +79,7 @@ bool AppCore::moveDamperToStartPositon()
 		vTaskDelay(500 / portTICK_PERIOD_MS);
 		gpio->setPin(GpioDriver::PinShiberO, GpioDriver::StatePinZero);
 	}
+	m_stateDamper = 0;
 	return true;
 #else
 	const int delayControlDamper = 100; // Период проверки положения шибера (мс)
@@ -130,13 +131,9 @@ void AppCore::taskControlInPins(void *p)
 	
     
 	// Обработка ошибки инициализации шибера
-	if (moveDamperToStartPositon() == false) {
-        
-		// TODO: Вывести ошибку - шибер не достиг нулевого положения за время таймаута
-		showIconError(DamperFailure);
-	}
+	pushEventDamper(CloseDamper);
     
-	m_stateDamper = 0; // Сброс состояния шибера
+	//m_stateDamper = 0; // Сброс состояния шибера
     
 	// Основной цикл задачи
 	while (true) {
@@ -259,6 +256,8 @@ void AppCore::addWater()
     if (m_statesWork.isWaterStage2 == false) {//первый этам добавления воды
         //Добавляем воду если она должна быть добавлена
         if ((stageDuration >= gParams.timeoutAddWater) && (currentWorkMode.stages[currentStage].waterVolume != 0) && (m_statesWork.isWaterStart == false)) {
+	        if (m_stateDamper != 0)//не даем воду, пока не закрыт шибер
+		        return;
             m_statesWork.cntH2O = currentWorkMode.stages[currentStage].waterVolume;
             m_statesWork.cntIntWater = 0;
             gpio->setPin(GpioDriver::GpioDriver::PinH2O, GpioDriver::StatePinOne);
@@ -294,6 +293,8 @@ void AppCore::addWater()
     else {//второй этап добавлления
         //Добавляем воду если она должна быть добавлена
         if ((stageDuration >= timeEndAddWater + currentWorkMode.stages[currentStage].watertimeout) && (currentWorkMode.stages[currentStage].waterVolume2 != 0) && (m_statesWork.isWaterStart == false)) {
+	        if (m_stateDamper != 0)//не даем воду, пока не закрыт шибер
+		        return;
             m_statesWork.cntH2O = currentWorkMode.stages[currentStage].waterVolume2;
             m_statesWork.cntIntWater = 0;
             gpio->setPin(GpioDriver::GpioDriver::PinH2O, GpioDriver::StatePinOne);

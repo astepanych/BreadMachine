@@ -118,6 +118,7 @@
     <ClCompile Include="..\SRC\SourceProject\AppCore.cpp" />
     <ClCompile Include="..\SRC\SourceProject\AppCoreChecks.cpp" />
     <ClCompile Include="..\SRC\SourceProject\AppCoreExchenge.cpp" />
+    <ClCompile Include="..\SRC\SourceProject\AppCoreTasks.cpp" />
     <ClCompile Include="..\SRC\SourceProject\DisplayDriver.cpp" />
     <ClCompile Include="..\SRC\SourceProject\display\MyList.cpp" />
     <ClCompile Include="..\SRC\SourceProject\display\Widget.cpp" />

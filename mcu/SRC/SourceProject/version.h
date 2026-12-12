@@ -2,4 +2,4 @@
 
 #include <stdint.h>
 
-constexpr uint16_t versionSoft = 2007;
+constexpr uint16_t versionSoft = 2012;

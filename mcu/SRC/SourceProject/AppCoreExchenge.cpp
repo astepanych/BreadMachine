@@ -268,11 +268,12 @@ void AppCore::parsePackDisplay(const uint16_t id, uint8_t len, uint8_t* data) {
         case addrDamperOpen:
 	        gpio->setPin(GpioDriver::PinShiberX, GpioDriver::StatePinZero);
             gpio->setPin(GpioDriver::PinShiberO, (GpioDriver::StatesPin)data[2]);
-	        
+	        m_stateDamper = 4;
             /*if (data[2] == GpioDriver::StatePinOne)
                 xTimerStart(timerDamper, 0);*/
             break;
         case addrDamperClose:
+	        m_stateDamper = 4;
 	        gpio->setPin(GpioDriver::PinShiberO, GpioDriver::StatePinZero);
             gpio->setPin(GpioDriver::PinShiberX, (GpioDriver::StatesPin)data[2]);
           /*  if (data[2] == GpioDriver::StatePinOne)
@@ -306,7 +307,7 @@ void AppCore::parsePackDisplay(const uint16_t id, uint8_t len, uint8_t* data) {
                 }
 	        currentWorkMode.stages[currentStage].duration += delta ;
 				
-                commonDuration += delta;
+            commonDuration += delta;
                 break;
             }
         case AddrNumTemperature:

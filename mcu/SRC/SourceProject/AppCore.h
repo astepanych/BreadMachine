@@ -33,6 +33,13 @@ enum EventsDamper {
     OpenDamper, 
     TimeoutEventDamper,
     CloseDamperTimer,
+    StopDamper
+};
+
+enum IdTimers
+{
+	TimerDamper = 1,
+    TimerTaskPeriodic
 };
 
 struct DamperControl
@@ -181,6 +188,10 @@ public:
     **/
     void taskExchange(void *p = 0);
 
+
+	void taskControlDamper(void *p = 0);
+	void pushEventDamper(uint16_t id, uint16_t param = 0);
+	void startMoveDamper();
     /**
         @brief Обработчик таймаута таймера контроля шибера
         @param timer - 
@@ -211,6 +222,7 @@ public:
         @brief производит инициализацию списков рабочих программ выпечки
     **/
     void initText();
+	void initTasks();
     /**
         @brief производит инициализацию программа значениями по умолчанию
     **/
@@ -358,13 +370,15 @@ private:
     const float thresholdErrorTemperature = 330;
 	
     xTimerHandle timerDamper; ///< таймер отключения шибера
+	xTimerHandle timerPeriodic;
 	const uint32_t timeoutMoveAllDamper = 45000;
     int16_t timeBlinkYellow{0};
     bool isMenuTests{false};
     uint16_t indexProgramms;
     uint16_t indexProgrammsData;
     uint16_t m_stateDamper;
-    int16_t m_signedStateDamper;
+	int16_t targetDamper;
+	int16_t m_signedStateDamper;
     StateWork m_statesWork;
     int m_stateInpinTestMenu;
 	/**
@@ -534,6 +548,11 @@ private:
 	std::queue<uint16_t> listError;
 	void showIconError(uint16_t codeError);
 	const float avgBlock = 0.5;
+
+
+	xQueueHandle queDamper;
+	xSemaphoreHandle xSemTaskCtrlDamper;
+	TaskHandle_t xHandleTaskCtrlDamper = NULL;
 };
 
 
