@@ -14,6 +14,7 @@
 #include <globals.h>
 #include <Rtc.h>
 #include <log.h>
+#include <WwdgManager.hpp>
 #include <queue>
 
 #define NumItemList  (7)        //!< максимальное количество строчек в списке выбора программы
@@ -325,6 +326,7 @@ private:
     uint16_t stageDuration;
     uint16_t modeDuration;
     uint16_t allModeDuration;
+    
     uint16_t currentPage;
     uint16_t newPage;
 	
@@ -553,6 +555,9 @@ private:
 	xQueueHandle queDamper;
 	xSemaphoreHandle xSemTaskCtrlDamper;
 	TaskHandle_t xHandleTaskCtrlDamper = NULL;
+
+	IwdgManager *m_wwdg {nullptr};
+
 };
 
 

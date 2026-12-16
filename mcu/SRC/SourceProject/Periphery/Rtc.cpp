@@ -18,21 +18,29 @@ void Rtc::initRtc() {
 	RTC_InitTypeDef rtc;
 	RCC_APB1PeriphClockCmd(RCC_APB1Periph_PWR, ENABLE);
 	PWR_BackupAccessCmd(ENABLE);
-	RCC_BackupResetCmd(ENABLE);
-	RCC_BackupResetCmd(DISABLE);
+	if (RTC_ReadBackupRegister(RTC_BKP_DR0) != 0xA5A5) {
+		RCC_BackupResetCmd(ENABLE);
+		RCC_BackupResetCmd(DISABLE);
 	
-	//RCC_LSICmd(ENABLE);
-	RCC_LSEConfig(RCC_LSE_ON);
-	RCC_RTCCLKConfig(RCC_RTCCLKSource_LSE);
-	RCC_RTCCLKCmd(ENABLE);
+		RCC_LSEConfig(RCC_LSE_ON);
+		RCC_RTCCLKConfig(RCC_RTCCLKSource_LSE);
+		RCC_RTCCLKCmd(ENABLE);
 	
-	while(!(RCC->BDCR&RCC_BDCR_LSERDY))
-	      asm(" nop");
+		while (!(RCC->BDCR&RCC_BDCR_LSERDY))
+			asm(" nop");
+
+		RTC_WaitForSynchro(); // обязательно!
 	
-	RTC_StructInit(&rtc);
-	rtc.RTC_HourFormat = RTC_HourFormat_24;
-	//rtc.RTC_SynchPrediv = 0x7FFF;
-	RTC_Init(&rtc);
+		RTC_StructInit(&rtc);
+		rtc.RTC_HourFormat = RTC_HourFormat_24;
+		//rtc.RTC_SynchPrediv = 0x7FFF;
+		RTC_Init(&rtc);
+		RTC_WriteBackupRegister(RTC_BKP_DR0, 0xA5A5);
+	}
+	else {
+		RTC_WaitForSynchro(); // обязательно!
+	}
+	
 }
 
 void Rtc::getTime(uint8_t &h, uint8_t &m, uint8_t &s)
@@ -77,6 +85,7 @@ uint8_t Rtc::getMinute()
 	RTC_GetTime(RTC_Format_BIN, &time);
 	return time.RTC_Minutes;
 }
+
 uint8_t Rtc::getHoure()
 {
 	RTC_TimeTypeDef time;

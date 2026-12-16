@@ -2,23 +2,16 @@
 #include <string.h>
 #include <Rtc.h>
 #include <stdio.h>
+#include <Uart1.h>
 
-#define bufLogSize 32 
+#define bufLogSize 4096//должно быть кратно степени 2
 static uint8_t bufLog[bufLogSize];
 
 LOG::LOG() {
+	
 	xSem = xSemaphoreCreateBinary();
-	xSemaphoreGiveFromISR(xSem, NULL);
-	uint8_t *p = (uint8_t*)FlashAddLog;
-	while (true)
-	{
-		if (*p == 0xff)
-		{
-			break;
-		}
-		p++;
-		indexCurrentGlobal++;
-	}
+	xSemaphoreGive(xSem);
+	
 }
 
 LOG::~LOG() {
@@ -33,39 +26,32 @@ LOG &LOG::instance()
 void LOG::log(const char *msg)
 {
 	xSemaphoreTake(xSem, portMAX_DELAY);
+	int len = strlen(msg);
+	for (int i = 0; i < len; i++) {
+		bufLog[indexFill] = *(msg + i); 
+		indexFill = (indexFill + 1) & (bufLogSize - 1);
+	}
 	
-	if (indexCurrentGlobal > FlashAddLog + 0x10000)
-	{
-		eraseLog();
-	}
-	indexCurrent = 	sprintf((char*)bufLog, "~%02d:%02d ", Rtc::instance().getHoure(), Rtc::instance().getMinute());
-
-	for (int i = 0; i < strlen(msg); i++)
-	{
-		bufLog[indexCurrent++] = msg[i];
-	}
-	bufLog[indexCurrent++] = (uint8_t)'*';
-	FLASH_Unlock();
-	for (int i = 0; i < indexCurrent; i++)
-	{
-		FLASH_ProgramByte(indexCurrentGlobal, bufLog[i]);
-		indexCurrentGlobal++;
-	}
-	FLASH_Lock();
-	xSemaphoreGiveFromISR(xSem, NULL);
+	xSemaphoreGive(xSem);
 }
-uint8_t LOG::getLogBuf(const uint32_t index, const uint16_t len, uint8_t *data)
-{
-	memcpy(data, (void*)(FlashAddLog + index), len);
-	return len;
+uint8_t LOG::getLogBuf(const uint16_t len, uint8_t *data)
+{	xSemaphoreTake(xSem, portMAX_DELAY);
+	int l = (indexFill + bufLogSize - indexProc) % bufLogSize > len ? len : (indexFill + bufLogSize - indexProc) % bufLogSize;
+	for (int i = 0; i < l; i++) {
+		data[i] = bufLog[indexProc]; 
+		indexProc = (indexProc + 1) & (bufLogSize - 1);
+	}
+	xSemaphoreGive(xSem);
+	return l;
 }
 uint16_t LOG::getLogBufLength()
 {
-	return indexCurrentGlobal;
+	xSemaphoreTake(xSem, portMAX_DELAY);
+	uint16_t len =  (indexFill + bufLogSize - indexProc) % bufLogSize;
+	xSemaphoreGive(xSem);
+	return len;
 }
 
 void LOG::eraseLog() {
-	FLASH_Unlock();
-	FLASH_EraseSector(FLASH_Sector_5, VoltageRange_3);
-	FLASH_Lock();
+
 }

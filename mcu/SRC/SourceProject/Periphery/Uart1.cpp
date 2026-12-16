@@ -91,13 +91,13 @@ void Uart1::init()
 		(void *) 1,    /* Parameter passed into the task. */
 		tskIDLE_PRIORITY,/* Priority at which the task is created. */
 		&xHandle); /* Used to pass out the created task's handle. */
-	xReturned = xTaskCreate(
-		tskRead,       /* Function that implements the task. */
-		"Uart1Read",          /* Text name for the task. */
-		256,      /* Stack size in words, not bytes. */
-		(void *) 1,    /* Parameter passed into the task. */
-		tskIDLE_PRIORITY+2,/* Priority at which the task is created. */
-		&xHandle); /* Used to pass out the created task's handle. */
+//	xReturned = xTaskCreate(
+//		tskRead,       /* Function that implements the task. */
+//		"Uart1Read",          /* Text name for the task. */
+//		256,      /* Stack size in words, not bytes. */
+//		(void *) 1,    /* Parameter passed into the task. */
+//		tskIDLE_PRIORITY+2,/* Priority at which the task is created. */
+//		&xHandle); /* Used to pass out the created task's handle. */
 	RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_DMA1, ENABLE);
 	// Запускаем тактирование
 	RCC_APB1PeriphClockCmd(RCC_APB1Periph_USART2, ENABLE);
@@ -122,7 +122,7 @@ void Uart1::initUart()
 	GPIO_PinAFConfig(GPIOD, GPIO_PinSource5, GPIO_AF_USART2);
 	
 	USART_InitTypeDef usart;
-	usart.USART_Mode = USART_Mode_Rx | USART_Mode_Tx;
+	usart.USART_Mode = USART_Mode_Tx;
 	usart.USART_BaudRate = speedUart;
 	usart.USART_Parity = USART_Parity_No;
 	usart.USART_HardwareFlowControl = USART_HardwareFlowControl_None;
@@ -131,7 +131,7 @@ void Uart1::initUart()
 	
 	USART_Init(USART2, &usart);
 	USART_ClearITPendingBit(USART2, USART_IT_RXNE);
-	USART_ITConfig(USART2, USART_IT_RXNE, ENABLE);
+//	USART_ITConfig(USART2, USART_IT_RXNE, ENABLE);
 	USART_Cmd(USART2, ENABLE);
 }
 
@@ -171,26 +171,26 @@ void Uart1::initDma()
 
 	
 	
-	DMA_DeInit(DMA1_Stream5);
-	DMA_InitStructure.DMA_Channel = DMA_Channel_4;
-	DMA_InitStructure.DMA_DIR = DMA_DIR_PeripheralToMemory; // Receive
-	DMA_InitStructure.DMA_Memory0BaseAddr = (uint32_t)gBufferRx;
-	DMA_InitStructure.DMA_BufferSize = (uint16_t)SizeBufferRx;
-	DMA_InitStructure.DMA_PeripheralBaseAddr = (uint32_t)&USART2->DR;
-	DMA_InitStructure.DMA_PeripheralInc = DMA_PeripheralInc_Disable;
-	DMA_InitStructure.DMA_MemoryInc = DMA_MemoryInc_Enable;
-	DMA_InitStructure.DMA_PeripheralDataSize = DMA_PeripheralDataSize_Byte;
-	DMA_InitStructure.DMA_MemoryDataSize = DMA_MemoryDataSize_Byte;
-	DMA_InitStructure.DMA_Mode = DMA_Mode_Circular;
-	DMA_InitStructure.DMA_Priority = DMA_Priority_High;
-	DMA_InitStructure.DMA_FIFOMode = DMA_FIFOMode_Disable;
-	DMA_InitStructure.DMA_FIFOThreshold = DMA_FIFOThreshold_1QuarterFull;
-	DMA_InitStructure.DMA_MemoryBurst = DMA_MemoryBurst_Single;
-	DMA_InitStructure.DMA_PeripheralBurst = DMA_PeripheralBurst_Single;
-	DMA_Init(DMA1_Stream5, &DMA_InitStructure);
-	USART_DMACmd(USART2, USART_DMAReq_Rx, ENABLE);
-	
-	DMA_Cmd(DMA1_Stream5, ENABLE);
+//	DMA_DeInit(DMA1_Stream5);
+//	DMA_InitStructure.DMA_Channel = DMA_Channel_4;
+//	DMA_InitStructure.DMA_DIR = DMA_DIR_PeripheralToMemory; // Receive
+//	DMA_InitStructure.DMA_Memory0BaseAddr = (uint32_t)gBufferRx;
+//	DMA_InitStructure.DMA_BufferSize = (uint16_t)SizeBufferRx;
+//	DMA_InitStructure.DMA_PeripheralBaseAddr = (uint32_t)&USART2->DR;
+//	DMA_InitStructure.DMA_PeripheralInc = DMA_PeripheralInc_Disable;
+//	DMA_InitStructure.DMA_MemoryInc = DMA_MemoryInc_Enable;
+//	DMA_InitStructure.DMA_PeripheralDataSize = DMA_PeripheralDataSize_Byte;
+//	DMA_InitStructure.DMA_MemoryDataSize = DMA_MemoryDataSize_Byte;
+//	DMA_InitStructure.DMA_Mode = DMA_Mode_Circular;
+//	DMA_InitStructure.DMA_Priority = DMA_Priority_High;
+//	DMA_InitStructure.DMA_FIFOMode = DMA_FIFOMode_Disable;
+//	DMA_InitStructure.DMA_FIFOThreshold = DMA_FIFOThreshold_1QuarterFull;
+//	DMA_InitStructure.DMA_MemoryBurst = DMA_MemoryBurst_Single;
+//	DMA_InitStructure.DMA_PeripheralBurst = DMA_PeripheralBurst_Single;
+//	DMA_Init(DMA1_Stream5, &DMA_InitStructure);
+//	USART_DMACmd(USART2, USART_DMAReq_Rx, ENABLE);
+//	
+//	DMA_Cmd(DMA1_Stream5, ENABLE);
 	
 }
 
@@ -202,7 +202,7 @@ void Uart1::taskWrite(void *p)
 	{
 		xQueueReceive(xQueueWrite, &pop, portMAX_DELAY); // Ожидаем элемента в очереди
 		txDma(pop.buf, pop.len);
-		xSemaphoreTake(xSemWrite, portMAX_DELAY);
+		xSemaphoreTake(xSemWrite, portMAX_DELAY);//блокируем поток, пока не отправиться предыдущий буфер
 	}
 }
 

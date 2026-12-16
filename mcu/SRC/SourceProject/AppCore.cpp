@@ -4,6 +4,7 @@
 #include <string.h>
 #include <string>
 #include <stm32f4xx_flash.h>
+#include <stm32f4xx_pwr.h>
 
 #include "typedef.h"
 #include <time.h>
@@ -296,7 +297,14 @@ AppCore::~AppCore() {
 void AppCore::initHal() {
 	// Настройка группировки приоритетов прерываний
 	NVIC_PriorityGroupConfig(NVIC_PriorityGroup_4);
-    
+	m_wwdg = &IwdgManager::getInstance();
+	m_wwdg->init(IwdgManager::Prescaler::Div32, 2000); ;
+
+	uart2.init();
+	RCC_APB1PeriphClockCmd(RCC_APB1ENR_PWREN,ENABLE);
+	PWR->CR |= PWR_CR_DBP;
+	RCC_AHB1PeriphClockCmd(RCC_AHB1ENR_BKPSRAMEN, ENABLE);
+
 	// Инициализация драйвера GPIO
 	initGpio();
     
@@ -527,15 +535,24 @@ void AppCore::initText() {
 void AppCore::taskPeriodic(void *p) {
 
     
+	LOG::instance().log("taskPeriodic start\n\r");
 	m_signedStateDamper = 0;
 
 	vTaskDelay(pdMS_TO_TICKS(100));
 	display->reset();
-    
+	m_wwdg->refresh();
 	if (delayAfterResetDisplay > 0) {
 		vTaskDelay(pdMS_TO_TICKS(delayAfterResetDisplay));
 	}
-    
+	m_wwdg->refresh();
+	if (m_wwdg->wasResetByIwdg()) {
+		LOG::instance().log("Loading restore\n\r");
+		m_wwdg->clearResetFlag();
+	}
+	else {
+		LOG::instance().log("Loading done\n\r");
+	}
+	m_wwdg->refresh();
 	display->getDataFromDisplay(AddrRtc, 0, 8);
 	vTaskDelay(pdMS_TO_TICKS(100));
     
@@ -560,10 +577,15 @@ void AppCore::taskPeriodic(void *p) {
 	//if () {
 		
 	//}
-	
+	char bufTime[30];
+	uint8_t h, m, s;
 	while (true) {
 		xSemaphoreTake(xSemPeriodic, portMAX_DELAY);
-        
+		LOG::instance().log("taskPeriodic run\n\r");
+		m_rtc->getTime(h, m, s);
+
+		sprintf(bufTime, "%d:%d:%d\n\r ", h,m,s);
+		LOG::instance().log(bufTime);
 		handleSoundPlayback();
         
 		float temperature = selectTemperature();
@@ -599,6 +621,7 @@ void AppCore::taskPeriodic(void *p) {
 		default:
 			break;
 		}
+		m_wwdg->refresh();
 	}
 }
 

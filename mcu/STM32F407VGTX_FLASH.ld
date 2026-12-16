@@ -48,6 +48,7 @@ MEMORY
   CCMRAM    (xrw)    : ORIGIN = 0x10000000,   LENGTH = 64K
   RAM    (xrw)    : ORIGIN = 0x20000000,   LENGTH = 128K
   ROM    (rx)    : ORIGIN = 0x08000000,   LENGTH = 256K
+  BKPSRAM	(xrw)    : ORIGIN = 0x40024000,   LENGTH = 4K
 }
 
 /* Sections */
@@ -193,6 +194,13 @@ SECTIONS
     . = . + _Min_Stack_Size;
     . = ALIGN(8);
   } >RAM
+  /* ... другие секции ... */
+  .bkpsram (NOLOAD) :
+  {
+    . = ALIGN(4);
+    *(.bkpsram)
+    *(.bkpsram*)
+  } > BKPSRAM
 
   /* Remove information from the compiler libraries */
   /DISCARD/ :

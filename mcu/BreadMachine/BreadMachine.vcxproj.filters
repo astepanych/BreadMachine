@@ -206,6 +206,12 @@
     <ClCompile Include="..\SRC\SourceProject\AppCoreTasks.cpp">
       <Filter>Source files\APP</Filter>
     </ClCompile>
+    <ClCompile Include="..\SRC\STM\STM32F4xxxx\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_wwdg.c">
+      <Filter>Source files\HAL</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SRC\STM\STM32F4xxxx\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_iwdg.c">
+      <Filter>Source files\HAL</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\SRC\SourceProject\AppCore.h">
@@ -297,6 +303,9 @@
     </ClInclude>
     <ClInclude Include="..\..\common\common_project.h">
       <Filter>Source files\EXCHANGE</Filter>
+    </ClInclude>
+    <ClInclude Include="WwdgManager.hpp">
+      <Filter>Source files\APP</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

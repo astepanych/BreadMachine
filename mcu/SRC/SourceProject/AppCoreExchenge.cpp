@@ -59,17 +59,7 @@ void AppCore::procUartData(const PackageNetworkFormat&p) {
 	
     switch (p.cmdId) {
         case IdGetLog: {
-                uint32_t current = FlashAddLog;
-                uint8_t data[32];
-                while (current < FlashAddLog + LOG::instance().getLogBufLength()) {
-                    memcpy(data, (void*)current, 32);
-                    int len =  (FlashAddLog + LOG::instance().getLogBufLength() - current) > 32 ? 32 : FlashAddLog + LOG::instance().getLogBufLength() - current; 
-                    objDataExchenge.sendPackage(IdDataLog, 1, 32, data);
-                    current += 32;
-                    vTaskDelay(20 / portTICK_PERIOD_MS);
-                }
-                objDataExchenge.sendPackage(IdEndLog, 1, 0, nullptr);
-                LOG::instance().eraseLog();
+               
                 break;
             }
         case IdSoftVersion:

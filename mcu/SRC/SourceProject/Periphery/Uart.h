@@ -10,7 +10,7 @@
 
 struct ElementUart
 {
-	uint8_t len;
+	uint32_t len;
 	uint8_t buf[SizeBuffer];
 };
 #define  SizeQueUart  (32) // размер очереди для отправки на дисплей
