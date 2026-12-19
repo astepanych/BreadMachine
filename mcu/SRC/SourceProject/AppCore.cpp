@@ -534,7 +534,9 @@ void AppCore::initText() {
 
 void AppCore::taskPeriodic(void *p) {
 
-    
+	char bufTime[30];
+	uint8_t h, m, s, d,mm;
+	uint16_t y;
 	LOG::instance().log("taskPeriodic start\n\r");
 	m_signedStateDamper = 0;
 
@@ -577,14 +579,14 @@ void AppCore::taskPeriodic(void *p) {
 	//if () {
 		
 	//}
-	char bufTime[30];
-	uint8_t h, m, s;
+
 	while (true) {
 		xSemaphoreTake(xSemPeriodic, portMAX_DELAY);
 		LOG::instance().log("taskPeriodic run\n\r");
 		m_rtc->getTime(h, m, s);
-
-		sprintf(bufTime, "%d:%d:%d\n\r ", h,m,s);
+		uint16_t  t1 = static_cast<int>(adc->value1()*10);
+		uint16_t t2 = static_cast<int>(adc->value2() * 10);
+		sprintf(bufTime, "t1 = %d.%d, t2 = %d.%d\n\r ", t1/10, t1%10, t2/10, t2%10);
 		LOG::instance().log(bufTime);
 		handleSoundPlayback();
         
@@ -948,7 +950,6 @@ void AppCore::correctTemperature(float &currentTemp, uint16_t targetTemp) {
 		m_statesWork.newPeriodCorrect = PERIOD_CORRECT;
 		
 		float T = (target - m_statesWork.currentTemp)*gParams.k1 - (m_statesWork.currentTemp - m_statesWork.prevTemp) * gParams.k2 / (PERIOD_CORRECT + delta);
-		m_statesWork.signedDef =  m_statesWork.currentTemp - m_statesWork.prevTemp;
 		m_statesWork.prevTemp = m_statesWork.currentTemp;
 		if (T <= 0) {
 			gpio->setPin(GpioDriver::PinTemperatureDown, GpioDriver::StatePinOne);

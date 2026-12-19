@@ -65,8 +65,6 @@ enum StatesLeds
 struct StateWork {
     bool isStart;
     bool isDownTemp;
-    float signedDef;
-    float unsignedDef;
     float currentTemp;
     float currentTemp1;
     float prevTemp;

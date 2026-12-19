@@ -92,3 +92,22 @@ uint8_t Rtc::getHoure()
 	RTC_GetTime(RTC_Format_BIN, &time);
 	return time.RTC_Hours;
 }
+
+time_t Rtc::getTimeBeginEpoh()
+{
+	time_t commonTime;
+	tm timeSec;
+	RTC_TimeTypeDef time;
+	RTC_GetTime(RTC_Format_BIN, &time);
+	timeSec.tm_hour = time.RTC_Hours;
+	timeSec.tm_min = time.RTC_Minutes;
+	timeSec.tm_sec = time.RTC_Seconds;
+	RTC_DateTypeDef date;
+	RTC_GetDate(RTC_Format_BIN, &date);
+	timeSec.tm_year = date.RTC_Year;
+	timeSec.tm_mon = date.RTC_Month;
+	timeSec.tm_mday = date.RTC_Date;
+
+	commonTime = mktime(&timeSec);
+	return commonTime;
+}

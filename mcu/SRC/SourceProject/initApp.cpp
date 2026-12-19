@@ -3,26 +3,63 @@
 #include <AppCore.h>
 #include "stm32f4xx_rcc.h"
 #include "stm32f4xx_rtc.h"
+#include "stm32f4xx_pwr.h"
 
 #define SIZE_LOG_UART_BUF 32
 static uint8_t bufLogUart[SIZE_LOG_UART_BUF];
 
 static void SystemClock_Config(void)
 {
+	// 1. Сбрасываем настройки RCC (возвращаемся на HSI и выключаем PLL, если он был включен в SystemInit)
+	RCC_DeInit();
+
+	// 2. Включаем внешний кварц HSE
 	RCC_HSEConfig(RCC_HSE_ON);
-	
-	ErrorStatus res =  RCC_WaitForHSEStartUp();
-	
-#if (HSE_VALUE==8000000)
-	RCC_PLLConfig(RCC_PLLSource_HSE, 4, 64, 8, 4);
-#elif (HSE_VALUE==20000000)
-	RCC_PLLConfig(RCC_PLLSource_HSE, 10, 64, 8, 4);
+	ErrorStatus res = RCC_WaitForHSEStartUp();
+
+	if (res == SUCCESS) {
+		// 3. Включаем тактирование блока питания и ставим режим Scale 1 (обязательно для 168 МГц)
+		RCC_APB1PeriphClockCmd(RCC_APB1Periph_PWR, ENABLE);
+		PWR_MainRegulatorModeConfig(PWR_Regulator_Voltage_Scale1);
+
+		// 4. Настраиваем задержку Flash (5 циклов для 168 МГц) и кэш до повышения частоты!
+		FLASH_PrefetchBufferCmd(ENABLE);
+		FLASH_InstructionCacheCmd(ENABLE);
+		FLASH_DataCacheCmd(ENABLE);
+		FLASH_SetLatency(FLASH_Latency_5);
+
+		// 5. Настраиваем делители шин AHB, APB2, APB1
+		RCC_HCLKConfig(RCC_SYSCLK_Div1); // HCLK = 168 МГц
+		RCC_PCLK2Config(RCC_HCLK_Div2); // PCLK2 = 84 МГц (макс. 84 МГц)
+		RCC_PCLK1Config(RCC_HCLK_Div4); // PCLK1 = 42 МГц (макс. 42 МГц)
+
+		// 6. Настраиваем PLL (выходная частота 168 МГц, USB = 48 МГц)
+#if (HSE_VALUE == 8000000)
+		        // 8 МГц / 4 = 2 МГц -> * 168 = 336 МГц -> / 2 = 168 МГц (USB: 336 / 7 = 48 МГц)
+		RCC_PLLConfig(RCC_PLLSource_HSE, 4, 168, 2, 7);
+#elif (HSE_VALUE == 20000000)
+		// 20 МГц / 10 = 2 МГц -> * 168 = 336 МГц -> / 2 = 168 МГц (USB: 336 / 7 = 48 МГц)
+		RCC_PLLConfig(RCC_PLLSource_HSE, 10, 168, 2, 7);
+#else
+#error "Unsupported HSE_VALUE!"
 #endif
-	RCC_PLLCmd(ENABLE);
-	
-	RCC_SYSCLKConfig(RCC_SYSCLKSource_PLLCLK);
-	
-	
+
+		// 7. Включаем PLL и обязательно ждем его стабилизации
+		RCC_PLLCmd(ENABLE);
+		while (RCC_GetFlagStatus(RCC_FLAG_PLLRDY) == RESET) {}
+
+		// 8. Переключаем системное тактирование на PLL и ждем подтверждения
+		RCC_SYSCLKConfig(RCC_SYSCLKSource_PLLCLK);
+		while (RCC_GetSYSCLKSource() != 0x08) {}
+
+		// 9. Обновляем системную переменную SystemCoreClock
+		SystemCoreClockUpdate();
+	}
+	else {
+		// Сюда попадем, если кварц не завелся (проверить пайку, конденсаторы или HSE_VALUE)
+		while (1) {}
+	}
+
 	asm(" nop");
 }
 

@@ -8,7 +8,7 @@
 #include "stm32f4xx_tim.h"
 
 
-#define ELFR_CFFT_LENGTH 128
+#define ELFR_CFFT_LENGTH 129
 #define AIN_CHANNELS 3
 
 uint16_t AdcBuffer[ELFR_CFFT_LENGTH * AIN_CHANNELS];
@@ -94,12 +94,12 @@ void AdcDriver::init()
 	/* Configure ADC3 Channels 10 + 12 pin as analog input **********************/
 	GPIO_InitStructure.GPIO_Pin  = GPIO_Pin_0 | GPIO_Pin_1;
 	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AN;
-	GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_NOPULL;
+	GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_DOWN;
 	GPIO_Init(GPIOB, &GPIO_InitStructure);
 
-	GPIO_InitStructure.GPIO_Pin  = GPIO_Pin_5;
+	GPIO_InitStructure.GPIO_Pin  = GPIO_Pin_5 | GPIO_Pin_4;
 	GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AN;
-	GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_NOPULL;
+	GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_DOWN;
 	GPIO_Init(GPIOC, &GPIO_InitStructure);
  
 	/* ADC Common Init **********************************************************/
@@ -121,9 +121,9 @@ void AdcDriver::init()
 	ADC_Init(ADC2, &ADC_InitStructure);
  
 	/* ADC3 regular channel7 configuration *************************************/
-	ADC_RegularChannelConfig(ADC2, ADC_Channel_8, 1, ADC_SampleTime_112Cycles);
-	ADC_RegularChannelConfig(ADC2, ADC_Channel_9, 2, ADC_SampleTime_112Cycles);
-	ADC_RegularChannelConfig(ADC2, ADC_Channel_15, 3, ADC_SampleTime_112Cycles);
+	ADC_RegularChannelConfig(ADC2, ADC_Channel_8, 1, ADC_SampleTime_28Cycles);
+	ADC_RegularChannelConfig(ADC2, ADC_Channel_9, 2, ADC_SampleTime_28Cycles);
+	ADC_RegularChannelConfig(ADC2, ADC_Channel_15, 3, ADC_SampleTime_28Cycles);
  
 	ADC_DMARequestAfterLastTransferCmd(ADC2, ENABLE);
 	ADC_DMACmd(ADC2, ENABLE); /* Enable ADC3 DMA  */
@@ -153,8 +153,8 @@ void  AdcDriver::initTimer(uint16_t smplperiod)
 	TIM_OCStructInit(&TIM_OCInitStructure);
  
 	/* Time base configuration */
-	TIM_TimeBaseStructure.TIM_Prescaler     = (SystemCoreClock / 1000000) - 1; // 1.0 MHz
-	TIM_TimeBaseStructure.TIM_Period        = smplperiod - 1; // 1 MHz/period = smpl.freq
+	TIM_TimeBaseStructure.TIM_Prescaler     = (84000000 / 1000000) - 1; // 1.0 MHz
+	TIM_TimeBaseStructure.TIM_Period        = 999; // 1 MHz/period = smpl.freq
 	TIM_TimeBaseStructure.TIM_ClockDivision = 0;
 	TIM_TimeBaseStructure.TIM_CounterMode   = TIM_CounterMode_Up;
 	TIM_TimeBaseInit(TIM3, &TIM_TimeBaseStructure);
@@ -192,13 +192,18 @@ void AdcDriver::rx()
 	
 }
 #include <vector>
+#include <Rtc.h>
+#include <log.h>
+#include <stdio.h>
 std::vector<uint16_t> workBuf;
 
 void AdcDriver::thread(void *p)
 {
 	uint32_t v1, v2, v3;
-	const uint32_t lenWork = ELFR_CFFT_LENGTH * 2;
+	uint32_t cnt = 0;
+	const uint32_t lenWork = ELFR_CFFT_LENGTH * AIN_CHANNELS;
 	workBuf.reserve(AIN_CHANNELS*lenWork);
+	char bufTime[30];
 	while (true)
 	{
 		xSemaphoreTake(xSem, portMAX_DELAY);
@@ -218,6 +223,15 @@ void AdcDriver::thread(void *p)
 		m_value3 = (v3*1.0) / lenWork;
 		m_value2 = (v2 * 1.0) / lenWork;
 		m_value1 = (v1 * 1.0) / lenWork;
+		cnt++;
+		if (cnt % 8 == 0) {
+			uint8_t h, m, s;
+			Rtc::instance().getTime(h, m, s);
+			sprintf(bufTime, "%d:%d:%d\n\r ", h, m, s);
+			LOG::instance().log(bufTime);
+			sprintf(bufTime, "%d:%d:%d\n\r ", (uint16_t)pWork[0], (uint16_t)pWork[1], (uint16_t)pWork[2]);
+			LOG::instance().log(bufTime);
+		}
 		//m_value1 = v1 / ELFR_CFFT_LENGTH;
 	}
 		
