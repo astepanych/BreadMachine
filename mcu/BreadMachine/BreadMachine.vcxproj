@@ -153,6 +153,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\..\common\dataexchenge.cpp" />
+    <ClCompile Include="..\SRC\commons\crc\crc.cpp" />
     <ClCompile Include="..\SRC\SourceProject\1251\utf8_to_cp1251.cpp" />
     <ClCompile Include="..\SRC\SourceProject\AppCore.cpp" />
     <ClCompile Include="..\SRC\SourceProject\AppCoreChecks.cpp" />
@@ -198,18 +199,6 @@
     <ClCompile Include="..\SRC\STM\STM32F4xxxx\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_tim.c" />
     <ClCompile Include="..\SRC\STM\STM32F4xxxx\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_usart.c" />
     <ClCompile Include="..\SRC\STM\STM32F4xxxx\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_wwdg.c" />
-    <None Include="stm32.props" />
-    <ClCompile Include="$(BSP_ROOT)\STM32F4xxxx\StartupFiles\startup_stm32f407xx.c" />
-    <ClCompile Include="$(EFP_BASE)\Profiler\FastSemihosting.cpp" />
-    <ClCompile Include="$(EFP_BASE)\Profiler\InstrumentingProfiler.cpp" />
-    <ClCompile Include="$(EFP_BASE)\Profiler\TestResourceManager.cpp" />
-    <ClCompile Include="$(EFP_BASE)\Profiler\ProfilerRTOS_FreeRTOS.c" />
-    <ClInclude Include="$(EFP_BASE)\Profiler\SysprogsProfiler.h" />
-    <ClInclude Include="$(EFP_BASE)\Profiler\SmallNumberCoder.h" />
-    <ClInclude Include="$(EFP_BASE)\Profiler\SysprogsProfilerInterface.h" />
-    <ClInclude Include="$(EFP_BASE)\Profiler\ProfilerFreeRTOSHooks.h" />
-    <ClInclude Include="$(EFP_BASE)\Profiler\CustomRealTimeWatches.h" />
-    <ClInclude Include="$(EFP_BASE)\Profiler\DebuggerChecker.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
@@ -222,6 +211,7 @@
   <ItemGroup>
     <ClInclude Include="..\..\common\common_project.h" />
     <ClInclude Include="..\..\common\dataexchenge.h" />
+    <ClInclude Include="..\SRC\commons\crc\crc.h" />
     <ClInclude Include="..\SRC\SourceProject\1251\bit.h" />
     <ClInclude Include="..\SRC\SourceProject\1251\utf8_to_cp1251.h" />
     <ClInclude Include="..\SRC\SourceProject\AppCore.h" />

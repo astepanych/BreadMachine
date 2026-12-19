@@ -11,6 +11,7 @@
 #include <math.h>
 #include <version.h>
 #include <I2C3.h>
+#include <commons/crc/crc.h>
 
 const char defaultSSIDName[] = "BreadMachine";
 const char defaultSSIDPassword[] = "12345678";
@@ -135,7 +136,7 @@ void AppCore::readPrograms() {
 				p += stepAddr;
 			}
 			p = (uint8_t*)&m_programs[i];
-			if (m_programs[i].crc != calculateCRC16(p, sizeof(WorkMode) - sizeof(uint16_t))) {
+			if (m_programs[i].crc != Crc::crc16ccitt(p, sizeof(WorkMode) - sizeof(uint16_t))) {
 				asm(" nop");
 				
 			}
@@ -149,7 +150,7 @@ void AppCore::readPrograms() {
 		I2C3Interface::instance().readExt(EepromAddrGlobalParams + i, p, size);
 		p += EepromPageSize;
 	}
-	if (gParams.crc32 != CRC32_function((uint8_t*)&gParams.k1, sizeof(gParams) - sizeof(gParams.crc32))) {
+	if (gParams.crc32 != Crc::crc32((uint8_t*)&gParams.k1, sizeof(gParams) - sizeof(gParams.crc32))) {
 		gParams.k1 = 0.1;
 		gParams.k2 = 5;
 		gParams.period = 10;
@@ -211,7 +212,7 @@ void AppCore::readPrograms() {
 	
 }
 void AppCore::writeParamsToEeprom() {
-	gParams.crc32 = CRC32_function((uint8_t*)&gParams.k1, sizeof(gParams) - sizeof(gParams.crc32));
+	gParams.crc32 = Crc::crc32((uint8_t*)&gParams.k1, sizeof(gParams) - sizeof(gParams.crc32));
 	uint8_t *p = (uint8_t*)&gParams;
 	uint16_t size;
 	for (int i = 0; i < sizeof(gParams); i += EepromPageSize) {
@@ -236,7 +237,7 @@ void AppCore::writProgramsToEeprom() {
 
 	for (int i = 0; i < m_programs.size(); i++) {
 		p = (uint8_t*)&m_programs[i];
-		m_programs[i].crc = calculateCRC16(p, sizeof(WorkMode) - sizeof(uint16_t));
+		m_programs[i].crc = Crc::crc16ccitt(p, sizeof(WorkMode) - sizeof(uint16_t));
 		uint16_t addr = EepromAddrPrograms + i * EepromPageSize * numPage;
 	
 		for (int j = 0; j < sizeof(WorkMode); j += EepromPageSize) {
@@ -250,7 +251,7 @@ void AppCore::writProgramsToEeprom() {
 
 
 void AppCore::writeGlobalParams() {
-	gParams.crc32 = CRC32_function((uint8_t*)&gParams.k1, sizeof(gParams) - sizeof(gParams.crc32));
+	gParams.crc32 = Crc::crc32((uint8_t*)&gParams.k1, sizeof(gParams) - sizeof(gParams.crc32));
 	FLASH_Unlock();
 	FLASH_Status status = FLASH_EraseSector(FLASH_Sector_7, VoltageRange_3);
 	FLASH_GetStatus();
@@ -482,7 +483,7 @@ void AppCore::initText() {
 		display->sendToDisplay(addrNameProg, s);
 		currentWorkMode = m_programs.at(index);
 
-		if (currentWorkMode.crc !=  calculateCRC16((uint8_t*)&currentWorkMode, sizeof(WorkMode) - sizeof(uint16_t)))
+		if (currentWorkMode.crc !=  Crc::crc16ccitt((uint8_t*)&currentWorkMode, sizeof(WorkMode) - sizeof(uint16_t)))
 			display->showMessage(PageMessage, DataWorkModeBad);
 
 		m_statesWork.currentIndexProgramm = index;
@@ -543,9 +544,9 @@ void AppCore::taskPeriodic(void *p) {
 	vTaskDelay(pdMS_TO_TICKS(100));
 	display->reset();
 	m_wwdg->refresh();
-	if (delayAfterResetDisplay > 0) {
-		vTaskDelay(pdMS_TO_TICKS(delayAfterResetDisplay));
-	}
+	
+	vTaskDelay(pdMS_TO_TICKS(delayAfterResetDisplay));
+	
 	m_wwdg->refresh();
 	if (m_wwdg->wasResetByIwdg()) {
 		LOG::instance().log("Loading restore\n\r");
@@ -645,7 +646,7 @@ void AppCore::handleSoundPlayback() {
 void AppCore::handleIdleState(float temperature) {
 	//если печь находится не в режиме простоя то поддерживаем температуру
 	if (!m_statesWork.isModeIdleControlTemperature && !isMenuTests) {
-		correctTemperature(temperature, currentWorkMode.stages[0].temperature);
+		correctTemperature(currentWorkMode.stages[0].temperature);
 	}
 	else {//если печь в режиме простоя то 20 секунд с начала перевода печи в такой режим крутим насос температуры на уменьшение температуры
 		if (m_statesWork.cntContolDownTemperature!=0) {
@@ -668,7 +669,7 @@ void AppCore::handleIdleState(float temperature) {
 
 bool AppCore::handleStartState(float temperature) {
 	currentWorkMode = m_programs.at(m_statesWork.currentIndexProgramm);
-	if (currentWorkMode.crc !=  calculateCRC16((uint8_t*)&currentWorkMode, sizeof(WorkMode) - sizeof(uint16_t))) {
+	if (currentWorkMode.crc !=  Crc::crc16ccitt((uint8_t*)&currentWorkMode, sizeof(WorkMode) - sizeof(uint16_t))) {
 		stateRun = StateRunIdle;
 		display->switchPage(PageMain);
 		display->showMessage(PageMessage, DataWorkModeBad);
@@ -728,7 +729,6 @@ void AppCore::initializeWorkState() {
 	m_statesWork.prevTemp = m_statesWork.currentTempSensor1;
 	modeDuration = 0;
 	commonDuration = 0;
-	m_statesWork.isStart = true;
 	m_statesWork.isWaterStart = false;
 	m_statesWork.isWaterStage2 = false;
     
@@ -749,7 +749,7 @@ void AppCore::handleWorkState(float temperature) {
 	stageDuration++;
 	modeDuration++;
     
-	correctTemperature(temperature, m_statesWork.m_targetTemperature);
+	correctTemperature(m_statesWork.m_targetTemperature);
     
 	if (stageDuration == 1) {
 		display->sendToDisplay(AddrNumWaterTime, currentWorkMode.stages[currentStage].watertimeout);
@@ -900,44 +900,9 @@ void AppCore::handleStopAndErrorState() {
 	gpio->setPin(GpioDriver::GlobalEnable, GpioDriver::StatePinZero);
 }
 
-unsigned int AppCore::CRC32_function(unsigned char *buf, unsigned long len) {
-	unsigned long crc_table[256];
-	unsigned long crc;
-	for (int i = 0; i < 256; i++) {
-		crc = i;
-		for (int j = 0; j < 8; j++)
-			crc = crc & 1 ? (crc >> 1) ^ 0xEDB88320UL : crc >> 1;
-		crc_table[i] = crc;
-	}
-	;
-	crc = 0xFFFFFFFFUL;
-	while (len--)
-		crc = crc_table[(crc ^ *buf++) & 0xFF] ^ (crc >> 8);
-	return crc ^ 0xFFFFFFFFUL;
-}
-
-uint16_t AppCore::calculateCRC16(const uint8_t* data, size_t length) {
-	uint16_t crc = 0xFFFF; // Начальное значение
-    
-	for (size_t i = 0; i < length; i++) {
-		crc ^= static_cast<uint16_t>(data[i]) << 8; // Сдвиг байта в старшую часть
-        
-		for (uint8_t j = 0; j < 8; j++) {
-			if (crc & 0x8000) {
-				// Если старший бит установлен
-				crc = (crc << 1) ^ 0x1021; // Полином 0x1021
-			}
-			else {
-				crc <<= 1;
-			}
-		}
-	}
-    
-	return crc;
-}
 
 #define PERIOD_CORRECT (gParams.period)
-void AppCore::correctTemperature(float &currentTemp, uint16_t targetTemp) {
+void AppCore::correctTemperature(uint16_t targetTemp) {
 	static int delta = 1;
 	static uint16_t period = 0;
 

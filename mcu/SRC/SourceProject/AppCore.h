@@ -63,8 +63,6 @@ enum StatesLeds
 };
 
 struct StateWork {
-    bool isStart;
-    bool isDownTemp;
     float currentTempSensor1;
     float currentTempSensor2;
     float prevTemp;
@@ -277,16 +275,6 @@ public:
     **/
     void updateTime(uint16_t sec);
     /**
-        @brief  производит вычисление контрольной сумму crc32
-        @param  buf - последовательность, для которой считается контрольная сумма
-        @param  len - длина последовательности
-        @retval     - значение контрольной суммы
-    **/
-    static unsigned int CRC32_function(unsigned char *buf, unsigned long len);
-
-
-	static uint16_t calculateCRC16(const uint8_t* data, size_t length);
-    /**
         @brief  проверяет работоспособность датчиков температуры
         @retval  - возвращает маску несправности датчиков
     **/
@@ -308,10 +296,6 @@ private:
     void procUartData(const PackageNetworkFormat&p);
     void initExchange();
     void checkPinState(bool state, uint16_t mask, uint16_t addrIcon);
-    TimerHandle_t timerYellow;
-    TimerHandle_t timerGreen;
-    uint16_t countGreenLeds{0};
-    uint16_t countYellowLeds{0};
     uint16_t stateRun;
     int32_t commonDuration;
     uint16_t currentStage;
@@ -321,15 +305,11 @@ private:
 	uint16_t m_prevsIntervalsDamperDuration;
     uint16_t stageDuration;
     uint16_t modeDuration;
-    uint16_t allModeDuration;
     
     uint16_t currentPage;
     uint16_t newPage;
 	
-    uint16_t temperature;
-    float prevTemperature;
-
-    void correctTemperature(float &currentTemp, uint16_t targetTemp);
+    void correctTemperature(uint16_t targetTemp);
 	
     xSemaphoreHandle xSemPeriodic;
     xQueueHandle queExchange;
@@ -384,14 +364,6 @@ private:
 	 * перед продолжением инициализации системы.
 	 */
 	const int delayAfterResetDisplay = 1800;
-
-	/**
-	 * @brief Таймаут проверки потока воды (в секундах)
-	 * 
-	 * Время, по истечении которого система проверяет, поступила ли вода
-	 * после открытия клапана. Если вода не поступила - генерируется ошибка.
-	 */
-	const int checkWaterFlowTimeout = 5;
 
 	/**
 	 * @brief Время предварительного уведомления о завершении (в секундах)

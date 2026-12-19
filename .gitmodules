@@ -1,0 +1,3 @@
+[submodule "mcu/SRC/commons"]
+	path = mcu/SRC/commons
+	url = https://github.com/astepanych/commons
