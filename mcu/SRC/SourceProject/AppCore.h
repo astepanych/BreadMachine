@@ -65,21 +65,19 @@ enum StatesLeds
 struct StateWork {
     bool isStart;
     bool isDownTemp;
-    float currentTemp;
-    float currentTemp1;
+    float currentTempSensor1;
+    float currentTempSensor2;
     float prevTemp;
     uint16_t newPeriodCorrect;
     uint16_t cntH2O;
     bool isWaterStart;
     bool isWaterStage2; // флаг отвечающий за номер этапа добавления воды
     int cntIntWater;
-    uint16_t periodWater;
     uint16_t currentIndexProgramm;
     int cntPlaySignal;
 	uint16_t m_targetTemperature;
 	bool isModeIdleControlTemperature;
 	uint16_t cntContolDownTemperature;
-	
 };
 
 /**
@@ -328,8 +326,6 @@ private:
     uint16_t currentPage;
     uint16_t newPage;
 	
-    float Utemp1;
-    float Utemp2;
     uint16_t temperature;
     float prevTemperature;
 
@@ -350,7 +346,7 @@ private:
     TaskHandle_t xHandleExchange = NULL;
 
     uint8_t helperBuf[256];
-	
+	 
     MyList *lstPrograms;
     WorkModeEdit *lstProgramsEdit;
     Widget *p_widget;

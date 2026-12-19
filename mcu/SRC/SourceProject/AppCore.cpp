@@ -725,7 +725,7 @@ bool AppCore::handleStartState(float temperature) {
 void AppCore::initializeWorkState() {
 	currentStage = 0;
 	stageDuration = 0;
-	m_statesWork.prevTemp = m_statesWork.currentTemp;
+	m_statesWork.prevTemp = m_statesWork.currentTempSensor1;
 	modeDuration = 0;
 	commonDuration = 0;
 	m_statesWork.isStart = true;
@@ -949,8 +949,8 @@ void AppCore::correctTemperature(float &currentTemp, uint16_t targetTemp) {
 		
 		m_statesWork.newPeriodCorrect = PERIOD_CORRECT;
 		
-		float T = (target - m_statesWork.currentTemp)*gParams.k1 - (m_statesWork.currentTemp - m_statesWork.prevTemp) * gParams.k2 / (PERIOD_CORRECT + delta);
-		m_statesWork.prevTemp = m_statesWork.currentTemp;
+		float T = (target - m_statesWork.currentTempSensor1)*gParams.k1 - (m_statesWork.currentTempSensor1 - m_statesWork.prevTemp) * gParams.k2 / (PERIOD_CORRECT + delta);
+		m_statesWork.prevTemp = m_statesWork.currentTempSensor1;
 		if (T <= 0) {
 			gpio->setPin(GpioDriver::PinTemperatureDown, GpioDriver::StatePinOne);
 		}

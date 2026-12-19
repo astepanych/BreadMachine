@@ -160,8 +160,8 @@ private:
 	xTimerHandle timerDenyTx; ///< таймер запрета передачи данных после получения подтверждения об успешной отправке пакета
 	xTimerHandle timerWaitPacket; ///< таймер ожидания данных
 	uint16_t countAttemps; ///< счетчик попыток отправки пакета
-	uint8_t countMessage; ///< счетчик номера пакета на передачу 
-	uint8_t countMessageRx; ///< счетчик принятых пакетов
+	uint16_t countMessage; ///< счетчик номера пакета на передачу 
+	uint16_t countMessageRx; ///< счетчик принятых пакетов
 	bool isCollision; ///< состояние коллизии
 	/*!
     	\brief отправляет пакет в уарт и переводит состояние протокола StateWaitConfirm

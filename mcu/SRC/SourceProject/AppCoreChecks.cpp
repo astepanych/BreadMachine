@@ -236,16 +236,16 @@ float AppCore::selectTemperature() {
         display->sendToDisplay(addrStrTempTest, len+1, (uint8_t*)buff);
     }
 	
-    m_statesWork.currentTemp = adc->value2(); 
-    m_statesWork.currentTemp1 = thresholdErrorTemperature + 1; //adc->value1();
-    if (m_statesWork.currentTemp < thresholdErrorTemperature && m_statesWork.currentTemp1 < thresholdErrorTemperature) {
-        return (m_statesWork.currentTemp + m_statesWork.currentTemp1) / 2;		
+    m_statesWork.currentTempSensor1 = adc->value2(); 
+    m_statesWork.currentTempSensor2 = thresholdErrorTemperature + 1; //adc->value1();
+    if (m_statesWork.currentTempSensor1 < thresholdErrorTemperature && m_statesWork.currentTempSensor2 < thresholdErrorTemperature) {
+        return (m_statesWork.currentTempSensor1 + m_statesWork.currentTempSensor2) / 2;		
     }
-    if (m_statesWork.currentTemp < thresholdErrorTemperature && m_statesWork.currentTemp1 > thresholdErrorTemperature) {
-        return m_statesWork.currentTemp;		
+    if (m_statesWork.currentTempSensor1 < thresholdErrorTemperature && m_statesWork.currentTempSensor2 > thresholdErrorTemperature) {
+        return m_statesWork.currentTempSensor1;		
     }
-    if (m_statesWork.currentTemp > thresholdErrorTemperature && m_statesWork.currentTemp1 < thresholdErrorTemperature) {
-        return (m_statesWork.currentTemp1);		
+    if (m_statesWork.currentTempSensor1 > thresholdErrorTemperature && m_statesWork.currentTempSensor2 < thresholdErrorTemperature) {
+        return (m_statesWork.currentTempSensor2);		
     }
     return -1;
 } 
