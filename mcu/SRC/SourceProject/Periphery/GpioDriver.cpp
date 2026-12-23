@@ -155,12 +155,12 @@ void GpioDriver::initModule()
 	
     
     RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOB, ENABLE);	
-    ini.GPIO_Pin = GPIO_Pin_13 | GPIO_Pin_12 | GPIO_Pin_14 | GPIO_Pin_15;
+   /* ini.GPIO_Pin = GPIO_Pin_13 | GPIO_Pin_12 | GPIO_Pin_14 | GPIO_Pin_15;
     ini.GPIO_OType = GPIO_OType_PP;
     ini.GPIO_Mode = GPIO_Mode_IN;
     ini.GPIO_Speed = GPIO_Speed_2MHz;
     ini.GPIO_PuPd = GPIO_PuPd_UP;
-    GPIO_Init(GPIOB, &ini);
+    GPIO_Init(GPIOB, &ini);*/
 
     RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOD, ENABLE);	
     ini.GPIO_Pin = GPIO_Pin_7 | GPIO_Pin_0 | GPIO_Pin_1 | GPIO_Pin_3 | GPIO_Pin_4;
@@ -171,16 +171,16 @@ void GpioDriver::initModule()
     GPIO_Init(GPIOD, &ini);
   
    
-    //датчик позиционный шибера
-    SYSCFG_EXTILineConfig(EXTI_PortSourceGPIOB, EXTI_PinSource15);
-    exti.EXTI_Line = EXTI_Line15;
-    /* Enable interrupt */
-    exti.EXTI_LineCmd = ENABLE;
-    /* Interrupt mode */
-    exti.EXTI_Mode = EXTI_Mode_Interrupt;
-    /* Triggers on rising and falling edge */
-    exti.EXTI_Trigger = EXTI_Trigger_Rising_Falling;
-    EXTI_Init(&exti);
+//    //датчик позиционный шибера
+//    SYSCFG_EXTILineConfig(EXTI_PortSourceGPIOB, EXTI_PinSource15);
+//    exti.EXTI_Line = EXTI_Line15;
+//    /* Enable interrupt */
+//    exti.EXTI_LineCmd = ENABLE;
+//    /* Interrupt mode */
+//    exti.EXTI_Mode = EXTI_Mode_Interrupt;
+//    /* Triggers on rising and falling edge */
+//    exti.EXTI_Trigger = EXTI_Trigger_Rising_Falling;
+//    EXTI_Init(&exti);
 	
     /* Add IRQ vector to NVIC */
     /* PA3 is connected to EXTI_Line3, which has EXTI3_IRQn vector */
@@ -345,7 +345,7 @@ bool GpioDriver::isEventSensorTempDrive3(){static uint8_t prevState = GPIO_ReadI
 }
 bool GpioDriver::levelSensorTempDrive3()
 {
-    return GPIO_ReadInputDataBit(GPIOB, GPIO_Pin_14) == Bit_SET ? true : false;
+	return GPIO_ReadInputDataBit(GPIOB, GPIO_Pin_14) == Bit_SET ? true : false;
 }
 
 

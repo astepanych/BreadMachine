@@ -1,5 +1,6 @@
 #include "AppCore.h"
 #include "queue.h"
+#include "stdlib.h"
 
 static void tskPeriodic(void *p) {
 	AppCore::instance().taskPeriodic();
@@ -8,8 +9,8 @@ static void tskControlInPins(void *p) {
 	AppCore::instance().taskControlInPins();
 }
 
-static void tskControlLeds(void *p) {
-	//AppCore::instance().taskControlLeds();
+static void tskControlLog(void *p) {
+	AppCore::instance().taskLog();
 }
 static void tskControlSound(void *p) {
 	//AppCore::instance().taskControlSound();
@@ -41,17 +42,17 @@ void AppCore::initTasks()
 		&xHandlePull); /* Used to pass out the created task's handle. */
 #endif
 
-//	xSemTaskCtrlLeds = xSemaphoreCreateBinary();
+	xSemTaskLog = xSemaphoreCreateBinary();
 //	xSemTaskCtrlSound = xSemaphoreCreateBinary();
 //	xSemAccessCtrlSound = xSemaphoreCreateBinary();
-//	xReturned = xTaskCreate(
-//					tskControlLeds,       /* Function that implements the task. */
-//		"CrtlLeds",          /* Text name for the task. */
-//		256,      /* Stack size in words, not bytes. */
-//		(void *) 1,    /* Parameter passed into the task. */
-//		tskIDLE_PRIORITY,/* Priority at which the task is created. */
-//		&xHandleTaskCtrlLeds); /* Used to pass out the created task's handle. */
-//    
+	xReturned = xTaskCreate(
+					tskControlLog,       /* Function that implements the task. */
+		"CrtlLeds",          /* Text name for the task. */
+		1024,      /* Stack size in words, not bytes. */
+		(void *) 1,    /* Parameter passed into the task. */
+		tskIDLE_PRIORITY,/* Priority at which the task is created. */
+		&xHandleLog); /* Used to pass out the created task's handle. */
+    
 //	xReturned = xTaskCreate(
 //	tskControlSound,       /* Function that implements the task. */
 //		"CtrlSound",          /* Text name for the task. */
@@ -73,54 +74,87 @@ void AppCore::initTasks()
 
 
 }
-/*
-void AppCore::taskControlLeds(void *p)
+#include  "FATFS/App/fatfs.h"
+#define NUM_BUF_FILE 2
+#define SIZE_BUF_FILE (128)
+#define SIZE_LOG_UART_BUF 32
+uint8_t bufFile[NUM_BUF_FILE][SIZE_BUF_FILE];
+uint8_t *pBufWrite = nullptr;
+uint8_t *pBufFill = bufFile[0];
+bool isFileOpen = false;
+bool isSyncFile = false;
+uint16_t indexFill = 0;
+uint16_t cntWriteBlock = 0;
+//FIL fileLog; /* File object for USER */
+
+
+void AppCore::taskLog(void *p)
 {
+
+	static uint8_t bufLogUart[SIZE_LOG_UART_BUF];
 	int timeout = 0;
 	while (true) {
-		xSemaphoreTake(xSemTaskCtrlLeds, pdMS_TO_TICKS(1000));
-		if (isMenuTests)
-			continue;
-		switch (yellowLed) {
-			case LedOff:
-			if (gpio->isEnableYellowLed())
-				gpio->disableYellowLed();
-			break;
-			case LedOn:
-			if (!gpio->isEnableYellowLed())
-				gpio->enableYellowLed();
-			break;
-			case LedBlink:
-			if (gpio->isEnableYellowLed()) {
-				gpio->disableYellowLed();
-			}
-			else {
-				gpio->enableYellowLed();
-			}
-			break;
-		}
+		xSemaphoreTake(xSemTaskLog, pdMS_TO_TICKS(10));
+		
+		while (LOG::instance().getLogBufLength() != 0) {
+			uint16_t len = LOG::instance().getLogBuf(SIZE_LOG_UART_BUF, bufLogUart);
+			uart2.write(bufLogUart, len);
 
-		switch (redLed) {
-			case LedOff:
-			if (gpio->isEnableGreenLed())
-				gpio->disableGreenLed();
-			break;
-			case LedOn:
-			if (!gpio->isEnableGreenLed())
-				gpio->enableGreenLed();
-			break;
-			case LedBlink:
-			if (gpio->isEnableGreenLed()) {
-				gpio->disableGreenLed();
+			if (!isFileOpen) {
+				if (f_open(&USERFile, "0:\log2.txt", FA_OPEN_ALWAYS | FA_WRITE | FA_READ) == FR_OK) {
+					isFileOpen = true;
+					if (f_lseek(&USERFile, f_size(&USERFile)) != FR_OK) {
+						
+						f_close(&USERFile);
+						isFileOpen = false; // переоткрыть на следующей итерации
+					}
+
+					INT kkk = f_tell(&USERFile);
+					asm("nop");
+				}
+			}
+
+			if (len < SIZE_BUF_FILE - indexFill) {
+				memcpy(pBufFill + indexFill, bufLogUart, len);
+				indexFill += len;
 			}
 			else {
-				gpio->enableGreenLed();
+				memcpy(pBufFill + indexFill, bufLogUart, SIZE_BUF_FILE - indexFill);
+				pBufWrite = pBufFill;
+				pBufFill = (pBufFill == bufFile[0]) ? bufFile[1] : bufFile[0];
+				len -=  (SIZE_BUF_FILE - indexFill);
+				memcpy(pBufFill, bufLogUart + SIZE_BUF_FILE - indexFill, len);
+				indexFill = len;
+				if (isFileOpen) {
+
+					UINT writetedBytes = 0;
+					FRESULT res = f_write(&USERFile, pBufWrite, SIZE_BUF_FILE, &writetedBytes);
+					BYTE error = f_error(&USERFile);
+					if (res != FR_OK || writetedBytes != SIZE_BUF_FILE) {
+						f_close(&USERFile);
+						isFileOpen = false;
+						asm("nop");
+					}
+					//vTaskDelay(30 / portTICK_PERIOD_MS);
+					cntWriteBlock++;
+					if (cntWriteBlock % 2 == 0) 
+					{
+						//FRESULT r = f_sync(&fileLog);
+						//if (r != FR_OK) 
+						{ 
+							f_close(&USERFile);
+							isFileOpen = false;
+							asm("nop"); /* обработка */ 
+						}
+						//f_close(&fileLog);
+						//isFileOpen = false;
+					}
+				}
 			}
-			break;
 		}
 	}
 }
-
+/*
 void AppCore::taskControlSound(void *p)
 {
 	int timeout = 0; 
@@ -155,6 +189,7 @@ void AppCore::taskControlDamper(void *p)
 		if (xQueueReceive(queDamper, &cmd, 0) == pdTRUE) {
 			switch (cmd.idEvent) {
 				case CloseDamperTimer:
+				LOG::instance().log("Сработал таймер закрытия шибера");
 				xTimerStop(timerDamper, 0);
 				if (m_statesWork.isModeIdleControlTemperature) {
 					//gpio->setPin(GpioDriver::MainHood, GpioDriver::StatePinZero);
@@ -163,7 +198,7 @@ void AppCore::taskControlDamper(void *p)
 				}
 
 				case CloseDamper:
-					
+					LOG::instance().log("Damper close");
 					if (moveDamperToStartPositon() == false) {
 						// TODO: Вывести ошибку - шибер не достиг нулевого положения за время таймаута
 						showIconError(DamperFailure);
@@ -197,12 +232,15 @@ void AppCore::taskControlDamper(void *p)
 					 }
 					 break;
 				 case OpenDamper:
-					 targetDamper = cmd.targetPosition;
-					 gpio->setPin(GpioDriver::MainHood, GpioDriver::StatePinOne);
-					 startMoveDamper();
-					 break;
+					
+					targetDamper = cmd.targetPosition;
+					LOG::instance().logf("Damper open. Pos = %d", targetDamper);
+					gpio->setPin(GpioDriver::MainHood, GpioDriver::StatePinOne);
+					startMoveDamper();
+					break;
 				case StopDamper:
-				 case TimeoutEventDamper: 
+				case TimeoutEventDamper:
+					LOG::instance().log("Шибера достиг целевого положения");
 					gpio->setPin(GpioDriver::PinShiberX, (GpioDriver::StatePinZero));
 					gpio->setPin(GpioDriver::PinShiberO, (GpioDriver::StatePinZero));
 					m_signedStateDamper = 0;
@@ -241,7 +279,7 @@ void AppCore::startMoveDamper() {
 		closeDamper();
 	else return;
 
-	int timeout = abs(targetDamper - m_stateDamper)*timeoutMoveAllDamper / 8;
+	int timeout = abs(static_cast<int>(targetDamper - m_stateDamper))*timeoutMoveAllDamper / 8;
 	xTimerChangePeriod(timerDamper, timeout, 0);
 	xTimerStart(timerDamper, 0);
 

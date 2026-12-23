@@ -4,9 +4,10 @@
 #include "stm32f4xx_rcc.h"
 #include "stm32f4xx_rtc.h"
 #include "stm32f4xx_pwr.h"
+#include "DriverSdCard.h"
 
-#define SIZE_LOG_UART_BUF 32
-static uint8_t bufLogUart[SIZE_LOG_UART_BUF];
+
+
 
 static void SystemClock_Config(void)
 {
@@ -14,13 +15,15 @@ static void SystemClock_Config(void)
 	RCC_DeInit();
 
 	// 2. Включаем внешний кварц HSE
-	RCC_HSEConfig(RCC_HSE_ON);
+	RCC_HSEConfig(RCC_HSE_OFF);
 	ErrorStatus res = RCC_WaitForHSEStartUp();
+	
 
-	if (res == SUCCESS) {
+	//if (res == SUCCESS) 
+	{
 		// 3. Включаем тактирование блока питания и ставим режим Scale 1 (обязательно для 168 МГц)
 		RCC_APB1PeriphClockCmd(RCC_APB1Periph_PWR, ENABLE);
-		PWR_MainRegulatorModeConfig(PWR_Regulator_Voltage_Scale1);
+		PWR_MainRegulatorModeConfig(PWR_Regulator_Voltage_Scale2);
 
 		// 4. Настраиваем задержку Flash (5 циклов для 168 МГц) и кэш до повышения частоты!
 		FLASH_PrefetchBufferCmd(ENABLE);
@@ -39,7 +42,7 @@ static void SystemClock_Config(void)
 		RCC_PLLConfig(RCC_PLLSource_HSE, 4, 168, 2, 7);
 #elif (HSE_VALUE == 20000000)
 		// 20 МГц / 10 = 2 МГц -> * 168 = 336 МГц -> / 2 = 168 МГц (USB: 336 / 7 = 48 МГц)
-		RCC_PLLConfig(RCC_PLLSource_HSE, 10, 168, 2, 7);
+		RCC_PLLConfig(RCC_PLLSource_HSI, 8, 168, 2, 7);
 #else
 #error "Unsupported HSE_VALUE!"
 #endif
@@ -55,10 +58,10 @@ static void SystemClock_Config(void)
 		// 9. Обновляем системную переменную SystemCoreClock
 		SystemCoreClockUpdate();
 	}
-	else {
+/*	else {
 		// Сюда попадем, если кварц не завелся (проверить пайку, конденсаторы или HSE_VALUE)
 		while (1) {}
-	}
+	}*/
 
 	asm(" nop");
 }
@@ -73,8 +76,9 @@ uint32_t GetCPU_IDLE(void) {
 static uint32_t _GET_DIFF(portTickType cur, portTickType prev) {
 	return (cur - prev);
 }
-portTickType LastTick1;
-portTickType LastTick2;
+
+
+
 extern "C" void vApplicationIdleHook(void)
 {
 	static portTickType LastTick; 
@@ -90,10 +94,9 @@ extern "C" void vApplicationIdleHook(void)
 		CPU_IDLE = 100 - 100 * count / max_count; //вычисл¤ем текущую загрузку
 		count = 0; //обнул¤ем счетчик
 	}
-	if (LOG::instance().getLogBufLength() != 0) {
-		uint16_t len = LOG::instance().getLogBuf(SIZE_LOG_UART_BUF, bufLogUart);
-		uart2.write(bufLogUart, len);
-	}
+	
+		
+	
 	//IwdgManager::getInstance().refresh();
 }
 
@@ -120,7 +123,7 @@ int main()
 		while (1) {} 
 	}
 	SystemClock_Config();
-	
+	initDriverSdCard();
 	AppCore::instance();
 	
 	vTaskStartScheduler();

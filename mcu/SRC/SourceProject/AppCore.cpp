@@ -5,7 +5,7 @@
 #include <string>
 #include <stm32f4xx_flash.h>
 #include <stm32f4xx_pwr.h>
-
+#include "log.h"
 #include "typedef.h"
 #include <time.h>
 #include <math.h>
@@ -94,7 +94,7 @@ void AppCore::fillProgram(const std::string &name, const uint16_t numStages) {
 	el.lenNameMode = convertUtf8ToCp1251(tmpBuf, el.nameMode);
 
 	el.numStage = numStages;
-	srand(time(0));
+
 	for (int i = 0; i < numStages; i++) {
 		el.stages[i].duration = 6;
 		el.stages[i].temperature = 120;
@@ -538,7 +538,7 @@ void AppCore::taskPeriodic(void *p) {
 	char bufTime[30];
 	uint8_t h, m, s, d,mm;
 	uint16_t y;
-	LOG::instance().log("taskPeriodic start\n\r");
+	LOG::instance().log("taskPeriodic start.");
 	m_signedStateDamper = 0;
 
 	vTaskDelay(pdMS_TO_TICKS(100));
@@ -549,11 +549,11 @@ void AppCore::taskPeriodic(void *p) {
 	
 	m_wwdg->refresh();
 	if (m_wwdg->wasResetByIwdg()) {
-		LOG::instance().log("Loading restore\n\r");
+		LOG::instance().log("Loading restore.");
 		m_wwdg->clearResetFlag();
 	}
 	else {
-		LOG::instance().log("Loading done\n\r");
+		LOG::instance().log("Loading done.");
 	}
 	m_wwdg->refresh();
 	display->getDataFromDisplay(AddrRtc, 0, 8);
@@ -583,11 +583,12 @@ void AppCore::taskPeriodic(void *p) {
 
 	while (true) {
 		xSemaphoreTake(xSemPeriodic, portMAX_DELAY);
-		LOG::instance().log("taskPeriodic run\n\r");
+		LOG::instance().log("taskPeriodic run.");
+		m_statesWork.currentTime = m_rtc->getTimeEpoch();
 		m_rtc->getTime(h, m, s);
 		uint16_t  t1 = static_cast<int>(adc->value1()*10);
 		uint16_t t2 = static_cast<int>(adc->value2() * 10);
-		sprintf(bufTime, "t1 = %d.%d, t2 = %d.%d\n\r ", t1/10, t1%10, t2/10, t2%10);
+		sprintf(bufTime, "t1 = %d.%d, t2 = %d.%d", t1/10, t1%10, t2/10, t2%10);
 		LOG::instance().log(bufTime);
 		handleSoundPlayback();
         
@@ -911,7 +912,7 @@ void AppCore::correctTemperature(uint16_t targetTemp) {
 	static uint16_t per = PERIOD_CORRECT;
 	period++;
 	if (period == per) {
-		
+		LOG::instance().logf("Correct temp: cur = %d.%1d, targ = %d", static_cast<unsigned int>(m_statesWork.currentTempSensor1), (static_cast<unsigned int>(m_statesWork.currentTempSensor1 * 10) % 10), static_cast<unsigned int>(targetTemp));
 		m_statesWork.newPeriodCorrect = PERIOD_CORRECT;
 		
 		float T = (target - m_statesWork.currentTempSensor1)*gParams.k1 - (m_statesWork.currentTempSensor1 - m_statesWork.prevTemp) * gParams.k2 / (PERIOD_CORRECT + delta);
@@ -933,11 +934,13 @@ void AppCore::correctTemperature(uint16_t targetTemp) {
 }
 
 void AppCore::openDamper() {
+	LOG::instance().log("Шибер открывается");
 	gpio->setPin(GpioDriver::PinShiberX, GpioDriver::StatePinZero);
 	m_signedStateDamper = 1;
 	gpio->setPin(GpioDriver::PinShiberO, GpioDriver::StatePinOne);
 }
 void AppCore::closeDamper() {
+	LOG::instance().log("Шибер закрывается");
 	gpio->setPin(GpioDriver::PinShiberO, GpioDriver::StatePinZero);
 	m_signedStateDamper = -1;
 	gpio->setPin(GpioDriver::PinShiberX, GpioDriver::StatePinOne);
