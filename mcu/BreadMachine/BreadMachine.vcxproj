@@ -95,7 +95,7 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='BUILD_FOR_MASHINE_2|VisualGDB'">
     <ClCompile>
       <CPPLanguageStandard>CPP14</CPPLanguageStandard>
-      <AdditionalIncludeDirectories>..\SRC;..\SRC\SourceProject;..\SRC\SourceProject\display;..\SRC\SourceProject\Periphery;..\SRC\STM\STM32F4xxxx\CMSIS_StdPeriph\Device\ST\STM32F4xx\Include;..\SRC\STM\STM32F4xxxx\CMSIS_HAL\Include;..\SRC\STM\STM32F4xxxx\CMSIS_HAL\Device\ST\STM32F4xx\Include;..\SRC\STM\FreeRTOS\Source\include;..\SRC\STM\FreeRTOS\Source\portable\GCC\ARM_CM3;..\SRC\STM\STM32F4xxxx\STM32F4xx_StdPeriph_Driver\inc;..\SRC\STM\STM32F4xxxx\STM32F4xx_HAL_Driver\Inc;%(ClCompile.AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\SRC;..\SRC\SourceProject;..\SRC\SourceProject\display;..\SRC\SourceProject\Periphery;..\SRC\STM\STM32F4xxxx\CMSIS_StdPeriph\Device\ST\STM32F4xx\Include;..\SRC\STM\STM32F4xxxx\CMSIS_HAL\Include;..\SRC\STM\STM32F4xxxx\CMSIS_HAL\Device\ST\STM32F4xx\Include;..\SRC\STM\FreeRTOS\Source\include;..\SRC\STM\FreeRTOS\Source\portable\GCC\ARM_CM3;..\SRC\STM\STM32F4xxxx\STM32F4xx_StdPeriph_Driver\inc;..\SRC\STM\STM32F4xxxx\STM32F4xx_HAL_Driver\Inc;..\SRC\commons\sdcard\FATFS\Target;..\SRC\commons\sdcard;..\SRC\commons\sdcard\Middlewares\Third_Party\FatFs\src;%(ClCompile.AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>STM32F407xx;STM32F40_41xxx;HSE_VALUE=20000000;__FPU_PRESENT=1;MAIN_PROJECT;BUILD_FOR_MASHINE_2;%(ClCompile.PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
@@ -122,8 +122,8 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='BUILD_FOR_MASHINE_8MHz|VisualGDB'">
     <ClCompile>
       <CPPLanguageStandard>CPP14</CPPLanguageStandard>
-      <AdditionalIncludeDirectories>..\SRC;..\SRC\SourceProject;..\SRC\SourceProject\display;..\SRC\SourceProject\Periphery;..\SRC\STM\STM32F4xxxx\CMSIS_StdPeriph\Device\ST\STM32F4xx\Include;..\SRC\STM\STM32F4xxxx\CMSIS_HAL\Include;..\SRC\STM\STM32F4xxxx\CMSIS_HAL\Device\ST\STM32F4xx\Include;..\SRC\STM\FreeRTOS\Source\include;..\SRC\STM\FreeRTOS\Source\portable\GCC\ARM_CM3;..\SRC\STM\STM32F4xxxx\STM32F4xx_StdPeriph_Driver\inc;..\SRC\STM\STM32F4xxxx\STM32F4xx_HAL_Driver\Inc;%(ClCompile.AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>STM32F407xx;STM32F40_41xxx;HSE_VALUE=8000000;__FPU_PRESENT=1;MAIN_PROJECT;BUILD_FOR_MASHINE_2;%(ClCompile.PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>..\SRC;..\SRC\SourceProject;..\SRC\SourceProject\display;..\SRC\SourceProject\Periphery;..\SRC\STM\STM32F4xxxx\CMSIS_StdPeriph\Device\ST\STM32F4xx\Include;..\SRC\STM\STM32F4xxxx\CMSIS_HAL\Include;..\SRC\STM\STM32F4xxxx\CMSIS_HAL\Device\ST\STM32F4xx\Include;..\SRC\STM\FreeRTOS\Source\include;..\SRC\STM\FreeRTOS\Source\portable\GCC\ARM_CM3;..\SRC\STM\STM32F4xxxx\STM32F4xx_StdPeriph_Driver\inc;..\SRC\STM\STM32F4xxxx\STM32F4xx_HAL_Driver\Inc;..\SRC\commons\sdcard\FATFS\Target\;..\SRC\commons\sdcard\;..\SRC\commons\sdcard\Middlewares\Third_Party\FatFs\src\;%(ClCompile.AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>STM32F407xx;STM32F40_41xxx;HSE_VALUE=8000000;__FPU_PRESENT=1;MAIN_PROJECT;BUILD_FOR_MASHINE_2;DEMOBOARD;;%(ClCompile.PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
       <AdditionalLinkerInputs>;%(Link.AdditionalLinkerInputs)</AdditionalLinkerInputs>
@@ -195,10 +195,30 @@
     <ClCompile Include="..\SRC\STM\STM32F4xxxx\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_pwr.c" />
     <ClCompile Include="..\SRC\STM\STM32F4xxxx\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_rcc.c" />
     <ClCompile Include="..\SRC\STM\STM32F4xxxx\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_rtc.c" />
+    <ClCompile Include="..\SRC\STM\STM32F4xxxx\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_spi.c" />
     <ClCompile Include="..\SRC\STM\STM32F4xxxx\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_syscfg.c" />
     <ClCompile Include="..\SRC\STM\STM32F4xxxx\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_tim.c" />
     <ClCompile Include="..\SRC\STM\STM32F4xxxx\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_usart.c" />
     <ClCompile Include="..\SRC\STM\STM32F4xxxx\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_wwdg.c" />
+    <ClCompile Include="..\SRC\commons\sdcard\DriverSdCard.cpp" />
+    <ClCompile Include="..\SRC\commons\sdcard\FATFS\App\fatfs.c" />
+    <ClCompile Include="..\SRC\commons\sdcard\FATFS\Target\user_diskio.c" />
+    <ClCompile Include="..\SRC\commons\sdcard\FATFS\Target\user_diskio_spi_noHAL.c" />
+    <ClCompile Include="..\SRC\commons\sdcard\Middlewares\Third_Party\FatFs\src\diskio.c" />
+    <ClCompile Include="..\SRC\commons\sdcard\Middlewares\Third_Party\FatFs\src\ff.c" />
+    <ClCompile Include="..\SRC\commons\sdcard\Middlewares\Third_Party\FatFs\src\ff_gen_drv.c" />
+    <ClCompile Include="..\SRC\commons\sdcard\Middlewares\Third_Party\FatFs\src\option\ccsbcs.c" />
+    <ClCompile Include="..\SRC\commons\sdcard\Middlewares\Third_Party\FatFs\src\option\syscall.c" />
+    <ClInclude Include="..\SRC\commons\sdcard\DriverSdCard.h" />
+    <ClInclude Include="..\SRC\commons\sdcard\main.h" />
+    <ClInclude Include="..\SRC\commons\sdcard\FATFS\App\fatfs.h" />
+    <ClInclude Include="..\SRC\commons\sdcard\FATFS\Target\ffconf.h" />
+    <ClInclude Include="..\SRC\commons\sdcard\FATFS\Target\user_diskio.h" />
+    <ClInclude Include="..\SRC\commons\sdcard\FATFS\Target\user_diskio_spi.h" />
+    <ClInclude Include="..\SRC\commons\sdcard\Middlewares\Third_Party\FatFs\src\diskio.h" />
+    <ClInclude Include="..\SRC\commons\sdcard\Middlewares\Third_Party\FatFs\src\ff.h" />
+    <ClInclude Include="..\SRC\commons\sdcard\Middlewares\Third_Party\FatFs\src\ff_gen_drv.h" />
+    <ClInclude Include="..\SRC\commons\sdcard\Middlewares\Third_Party\FatFs\src\integer.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

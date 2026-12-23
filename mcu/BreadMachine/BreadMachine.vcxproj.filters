@@ -61,6 +61,66 @@
     <Filter Include="Source files\EXCHANGE">
       <UniqueIdentifier>{87d94d9c-832f-4d8d-aab9-f2773d1d4b96}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source files\sdcard">
+      <UniqueIdentifier>{efe4516b-08f7-4e1f-8473-dd373ac84d93}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source files\sdcard\sdcard">
+      <UniqueIdentifier>{430bfafa-1da1-4f9a-8cfc-72309e6da52a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source files\sdcard\sdcard\FATFS">
+      <UniqueIdentifier>{987eb209-39d6-4262-8d05-aeff5e67dcbd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source files\sdcard\sdcard\FATFS\App">
+      <UniqueIdentifier>{0e45ff5a-9f4e-4895-b63f-608f4881c7ab}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source files\sdcard\sdcard\FATFS\Target">
+      <UniqueIdentifier>{d2de9846-48dd-45ca-8c92-4ca30a958f6d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source files\sdcard\sdcard\Middlewares">
+      <UniqueIdentifier>{fa083064-53b7-4146-8ea6-fdb62daf0c43}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source files\sdcard\sdcard\Middlewares\Third_Party">
+      <UniqueIdentifier>{0eb2cd82-aee7-44ce-8638-0911e3a07b85}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source files\sdcard\sdcard\Middlewares\Third_Party\FatFs">
+      <UniqueIdentifier>{5e7a13e0-5e17-4121-8a6e-8dd190abc993}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source files\sdcard\sdcard\Middlewares\Third_Party\FatFs\src">
+      <UniqueIdentifier>{3075ba7c-7fa9-432d-b658-2e709f92c422}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source files\sdcard\sdcard\Middlewares\Third_Party\FatFs\src\option">
+      <UniqueIdentifier>{38807433-b31a-498f-af9f-172d3cd786a5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header files\sdcard">
+      <UniqueIdentifier>{8b84778f-1c88-411e-815b-1231a4b4117a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header files\sdcard\sdcard">
+      <UniqueIdentifier>{00c3c184-8430-4396-8258-9df81fe0c357}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header files\sdcard\sdcard\FATFS">
+      <UniqueIdentifier>{1b1b535e-5775-48f5-a224-24d07dfb8804}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header files\sdcard\sdcard\FATFS\App">
+      <UniqueIdentifier>{1d1af049-07c3-47e7-8b0e-a30a1cd0880a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header files\sdcard\sdcard\FATFS\Target">
+      <UniqueIdentifier>{2316bbbc-2e52-4c00-98e1-89ed253c41fa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header files\sdcard\sdcard\Middlewares">
+      <UniqueIdentifier>{193fc69c-55ef-47d1-be26-526292387525}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header files\sdcard\sdcard\Middlewares\Third_Party">
+      <UniqueIdentifier>{7ef0841f-f676-411a-b29d-f405400ac81d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header files\sdcard\sdcard\Middlewares\Third_Party\FatFs">
+      <UniqueIdentifier>{91491daa-1083-47b5-9864-c903d5230a2b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header files\sdcard\sdcard\Middlewares\Third_Party\FatFs\src">
+      <UniqueIdentifier>{42563aa3-f1fa-4685-90a6-984f90e3fae6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header files\sdcard\sdcard\Middlewares\Third_Party\FatFs\src\option">
+      <UniqueIdentifier>{bfd8dddd-df04-4e88-be3e-cd7cbcf40c46}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <None Include="BreadMachine-Debug.vgdbsettings">
@@ -72,6 +132,63 @@
     <None Include="stm32.xml">
       <Filter>VisualGDB settings</Filter>
     </None>
+    <ClCompile Include="..\SRC\commons\sdcard\DriverSdCard.cpp">
+      <Filter>Source files\sdcard\sdcard</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SRC\commons\sdcard\FATFS\App\fatfs.c">
+      <Filter>Source files\sdcard\sdcard\FATFS\App</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SRC\commons\sdcard\FATFS\Target\user_diskio.c">
+      <Filter>Source files\sdcard\sdcard\FATFS\Target</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SRC\commons\sdcard\FATFS\Target\user_diskio_spi_noHAL.c">
+      <Filter>Source files\sdcard\sdcard\FATFS\Target</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SRC\commons\sdcard\Middlewares\Third_Party\FatFs\src\diskio.c">
+      <Filter>Source files\sdcard\sdcard\Middlewares\Third_Party\FatFs\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SRC\commons\sdcard\Middlewares\Third_Party\FatFs\src\ff.c">
+      <Filter>Source files\sdcard\sdcard\Middlewares\Third_Party\FatFs\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SRC\commons\sdcard\Middlewares\Third_Party\FatFs\src\ff_gen_drv.c">
+      <Filter>Source files\sdcard\sdcard\Middlewares\Third_Party\FatFs\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SRC\commons\sdcard\Middlewares\Third_Party\FatFs\src\option\ccsbcs.c">
+      <Filter>Source files\sdcard\sdcard\Middlewares\Third_Party\FatFs\src\option</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SRC\commons\sdcard\Middlewares\Third_Party\FatFs\src\option\syscall.c">
+      <Filter>Source files\sdcard\sdcard\Middlewares\Third_Party\FatFs\src\option</Filter>
+    </ClCompile>
+    <ClInclude Include="..\SRC\commons\sdcard\DriverSdCard.h">
+      <Filter>Header files\sdcard\sdcard</Filter>
+    </ClInclude>
+    <ClInclude Include="..\SRC\commons\sdcard\main.h">
+      <Filter>Header files\sdcard\sdcard</Filter>
+    </ClInclude>
+    <ClInclude Include="..\SRC\commons\sdcard\FATFS\App\fatfs.h">
+      <Filter>Header files\sdcard\sdcard\FATFS\App</Filter>
+    </ClInclude>
+    <ClInclude Include="..\SRC\commons\sdcard\FATFS\Target\ffconf.h">
+      <Filter>Header files\sdcard\sdcard\FATFS\Target</Filter>
+    </ClInclude>
+    <ClInclude Include="..\SRC\commons\sdcard\FATFS\Target\user_diskio.h">
+      <Filter>Header files\sdcard\sdcard\FATFS\Target</Filter>
+    </ClInclude>
+    <ClInclude Include="..\SRC\commons\sdcard\FATFS\Target\user_diskio_spi.h">
+      <Filter>Header files\sdcard\sdcard\FATFS\Target</Filter>
+    </ClInclude>
+    <ClInclude Include="..\SRC\commons\sdcard\Middlewares\Third_Party\FatFs\src\diskio.h">
+      <Filter>Header files\sdcard\sdcard\Middlewares\Third_Party\FatFs\src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\SRC\commons\sdcard\Middlewares\Third_Party\FatFs\src\ff.h">
+      <Filter>Header files\sdcard\sdcard\Middlewares\Third_Party\FatFs\src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\SRC\commons\sdcard\Middlewares\Third_Party\FatFs\src\ff_gen_drv.h">
+      <Filter>Header files\sdcard\sdcard\Middlewares\Third_Party\FatFs\src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\SRC\commons\sdcard\Middlewares\Third_Party\FatFs\src\integer.h">
+      <Filter>Header files\sdcard\sdcard\Middlewares\Third_Party\FatFs\src</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\SRC\SourceProject\AppCore.cpp">
@@ -212,6 +329,12 @@
     <ClCompile Include="..\SRC\STM\STM32F4xxxx\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_iwdg.c">
       <Filter>Source files\HAL</Filter>
     </ClCompile>
+    <ClCompile Include="..\SRC\commons\crc\crc.cpp">
+      <Filter>Source files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SRC\STM\STM32F4xxxx\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_spi.c">
+      <Filter>Source files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\SRC\SourceProject\AppCore.h">
@@ -306,6 +429,9 @@
     </ClInclude>
     <ClInclude Include="WwdgManager.hpp">
       <Filter>Source files\APP</Filter>
+    </ClInclude>
+    <ClInclude Include="..\SRC\commons\crc\crc.h">
+      <Filter>Header files</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
