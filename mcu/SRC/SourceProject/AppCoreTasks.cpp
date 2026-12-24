@@ -1,6 +1,7 @@
 #include "AppCore.h"
 #include "queue.h"
 #include "stdlib.h"
+#include <DriverSdCard.h>
 
 static void tskPeriodic(void *p) {
 	AppCore::instance().taskPeriodic();
@@ -76,7 +77,7 @@ void AppCore::initTasks()
 }
 #include  "FATFS/App/fatfs.h"
 #define NUM_BUF_FILE 2
-#define SIZE_BUF_FILE (128)
+#define SIZE_BUF_FILE (256)
 #define SIZE_LOG_UART_BUF 32
 uint8_t bufFile[NUM_BUF_FILE][SIZE_BUF_FILE];
 uint8_t *pBufWrite = nullptr;
@@ -93,6 +94,7 @@ void AppCore::taskLog(void *p)
 
 	static uint8_t bufLogUart[SIZE_LOG_UART_BUF];
 	int timeout = 0;
+	initDriverSdCard();
 	while (true) {
 		xSemaphoreTake(xSemTaskLog, pdMS_TO_TICKS(10));
 		
@@ -100,20 +102,7 @@ void AppCore::taskLog(void *p)
 			uint16_t len = LOG::instance().getLogBuf(SIZE_LOG_UART_BUF, bufLogUart);
 			uart2.write(bufLogUart, len);
 
-			if (!isFileOpen) {
-				if (f_open(&USERFile, "0:\log2.txt", FA_OPEN_ALWAYS | FA_WRITE | FA_READ) == FR_OK) {
-					isFileOpen = true;
-					if (f_lseek(&USERFile, f_size(&USERFile)) != FR_OK) {
-						
-						f_close(&USERFile);
-						isFileOpen = false; // переоткрыть на следующей итерации
-					}
-
-					INT kkk = f_tell(&USERFile);
-					asm("nop");
-				}
-			}
-
+			
 			if (len < SIZE_BUF_FILE - indexFill) {
 				memcpy(pBufFill + indexFill, bufLogUart, len);
 				indexFill += len;
@@ -125,6 +114,21 @@ void AppCore::taskLog(void *p)
 				len -=  (SIZE_BUF_FILE - indexFill);
 				memcpy(pBufFill, bufLogUart + SIZE_BUF_FILE - indexFill, len);
 				indexFill = len;
+				if (!isFileOpen) {
+					if (f_open(&USERFile, "log2.txt", FA_OPEN_ALWAYS | FA_WRITE | FA_READ) == FR_OK) {
+						isFileOpen = true;
+						INT size = f_size(&USERFile);
+						if (f_lseek(&USERFile, f_size(&USERFile)) != FR_OK) {
+						
+							f_close(&USERFile);
+							isFileOpen = false; // переоткрыть на следующей итерации
+						}
+
+						INT kkk = f_tell(&USERFile);
+						asm("nop");
+					}
+				}
+
 				if (isFileOpen) {
 
 					UINT writetedBytes = 0;
@@ -145,6 +149,7 @@ void AppCore::taskLog(void *p)
 							f_close(&USERFile);
 							isFileOpen = false;
 							asm("nop"); /* обработка */ 
+							vTaskDelay(100 / portTICK_PERIOD_MS);
 						}
 						//f_close(&fileLog);
 						//isFileOpen = false;

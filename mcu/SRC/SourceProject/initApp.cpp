@@ -123,7 +123,7 @@ int main()
 		while (1) {} 
 	}
 	SystemClock_Config();
-	initDriverSdCard();
+	//initDriverSdCard();
 	AppCore::instance();
 	
 	vTaskStartScheduler();
